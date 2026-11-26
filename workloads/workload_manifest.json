@@ -1,0 +1,216 @@
+{
+  "vec_add": {
+    "naive": {
+      "kernel_key": "vec_add_naive",
+      "grid_ctas": 256,
+      "threads_per_cta": 256,
+      "active_threads": 65536,
+      "semantic_compute_ops": 65536,
+      "logical_bytes": 524288,
+      "serialized_memory_ops": 1,
+      "memory_instruction_bytes": 4
+    },
+    "optimized": {
+      "kernel_key": "vec_add_optimized",
+      "grid_ctas": 64,
+      "threads_per_cta": 256,
+      "active_threads": 16384,
+      "semantic_compute_ops": 65536,
+      "logical_bytes": 524288,
+      "serialized_memory_ops": 1,
+      "memory_instruction_bytes": 16
+    }
+  },
+  "gemv": {
+    "naive": {
+      "kernel_key": "gemv_naive",
+      "grid_ctas": 3,
+      "threads_per_cta": 256,
+      "active_threads": 640,
+      "semantic_compute_ops": 655360,
+      "logical_bytes": 2625536,
+      "serialized_memory_ops": 1024,
+      "memory_instruction_bytes": 4
+    },
+    "optimized": {
+      "kernel_key": "gemv_optimized",
+      "grid_ctas": 80,
+      "threads_per_cta": 256,
+      "active_threads": 20480,
+      "semantic_compute_ops": 655360,
+      "logical_bytes": 2625536,
+      "serialized_memory_ops": 8,
+      "memory_instruction_bytes": 16
+    }
+  },
+  "gemm_simt": {
+    "naive": {
+      "kernel_key": "gemm_naive",
+      "grid_ctas": 64,
+      "threads_per_cta": 256,
+      "active_threads": 16384,
+      "semantic_compute_ops": 2097152,
+      "logical_bytes": 16842752,
+      "serialized_memory_ops": 128,
+      "memory_instruction_bytes": 4
+    },
+    "optimized": {
+      "kernel_key": "gemm_optimized",
+      "grid_ctas": 64,
+      "threads_per_cta": 256,
+      "active_threads": 16384,
+      "semantic_compute_ops": 2097152,
+      "logical_bytes": 1114112,
+      "serialized_memory_ops": 8,
+      "memory_instruction_bytes": 4
+    }
+  },
+  "rmsnorm": {
+    "naive": {
+      "kernel_key": "rmsnorm_naive",
+      "grid_ctas": 1,
+      "threads_per_cta": 256,
+      "active_threads": 128,
+      "semantic_compute_ops": 262144,
+      "logical_bytes": 1572864,
+      "serialized_memory_ops": 2048,
+      "memory_instruction_bytes": 4
+    },
+    "optimized": {
+      "kernel_key": "rmsnorm_optimized",
+      "grid_ctas": 16,
+      "threads_per_cta": 256,
+      "active_threads": 4096,
+      "semantic_compute_ops": 262144,
+      "logical_bytes": 1572864,
+      "serialized_memory_ops": 16,
+      "memory_instruction_bytes": 16
+    }
+  },
+  "transpose": {
+    "naive": {
+      "kernel_key": "transpose_naive",
+      "grid_ctas": 16384,
+      "threads_per_cta": 256,
+      "active_threads": 4194304,
+      "semantic_compute_ops": 4194304,
+      "logical_bytes": 33554432,
+      "serialized_memory_ops": 1,
+      "memory_instruction_bytes": 4,
+      "global_access_patterns": [
+        {"bytes_per_lane": 4, "lane_stride_bytes": 4, "weight": 1},
+        {"bytes_per_lane": 4, "lane_stride_bytes": 8192, "weight": 1}
+      ]
+    },
+    "optimized": {
+      "kernel_key": "transpose_optimized",
+      "grid_ctas": 16384,
+      "threads_per_cta": 256,
+      "active_threads": 4194304,
+      "semantic_compute_ops": 4194304,
+      "logical_bytes": 33554432,
+      "serialized_memory_ops": 1,
+      "memory_instruction_bytes": 4,
+      "global_access_patterns": [
+        {"bytes_per_lane": 4, "lane_stride_bytes": 4, "weight": 2}
+      ],
+      "shared_access_patterns": [
+        {
+          "bytes_per_lane": 4,
+          "lane_address_mode": "grouped_2d_words",
+          "group_width": 16,
+          "row_stride_words": 17,
+          "column_stride_words": 1,
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "softmax": {
+    "naive": {
+      "kernel_key": "softmax_naive",
+      "grid_ctas": 1,
+      "threads_per_cta": 256,
+      "active_threads": 128,
+      "semantic_compute_ops": 393216,
+      "logical_bytes": 1572864,
+      "serialized_memory_ops": 3072,
+      "memory_instruction_bytes": 4
+    },
+    "optimized": {
+      "kernel_key": "softmax_optimized",
+      "grid_ctas": 16,
+      "threads_per_cta": 256,
+      "active_threads": 4096,
+      "semantic_compute_ops": 262144,
+      "logical_bytes": 1572864,
+      "serialized_memory_ops": 32,
+      "memory_instruction_bytes": 4
+    }
+  },
+  "tiled_attention": {
+    "naive": {
+      "kernel_key": "tiled_attention_naive",
+      "grid_ctas": 1,
+      "threads_per_cta": 128,
+      "active_threads": 128,
+      "semantic_compute_ops": 524288,
+      "logical_bytes": 2228224,
+      "serialized_memory_ops": 64,
+      "memory_instruction_bytes": 4,
+      "global_access_patterns": [
+        {"bytes_per_lane": 4, "lane_stride_bytes": 128, "weight": 1},
+        {"bytes_per_lane": 4, "lane_address_mode": "broadcast", "weight": 2},
+        {"bytes_per_lane": 4, "lane_stride_bytes": 256, "weight": 3}
+      ]
+    },
+    "optimized": {
+      "kernel_key": "tiled_attention_optimized",
+      "grid_ctas": 2,
+      "threads_per_cta": 64,
+      "active_threads": 128,
+      "semantic_compute_ops": 524288,
+      "logical_bytes": 98304,
+      "serialized_memory_ops": 4,
+      "memory_instruction_bytes": 4,
+      "global_access_patterns": [
+        {"bytes_per_lane": 4, "lane_stride_bytes": 128, "weight": 1},
+        {"bytes_per_lane": 4, "lane_stride_bytes": 4, "weight": 2}
+      ],
+      "shared_access_patterns": [
+        {"bytes_per_lane": 4, "lane_stride_bytes": 4, "weight": 1},
+        {"bytes_per_lane": 4, "lane_address_mode": "broadcast", "weight": 1}
+      ]
+    }
+  },
+  "dequant_gemv": {
+    "naive": {
+      "kernel_key": "dequant_gemv_naive",
+      "grid_ctas": 4,
+      "threads_per_cta": 256,
+      "active_threads": 1024,
+      "semantic_compute_ops": 1048576,
+      "logical_bytes": 4511744,
+      "serialized_memory_ops": 128,
+      "memory_instruction_bytes": 4,
+      "global_access_patterns": [
+        {"bytes_per_lane": 4, "lane_stride_bytes": 512, "weight": 1},
+        {"bytes_per_lane": 4, "lane_address_mode": "broadcast", "weight": 1}
+      ]
+    },
+    "optimized": {
+      "kernel_key": "dequant_gemv_optimized",
+      "grid_ctas": 128,
+      "threads_per_cta": 256,
+      "active_threads": 4096,
+      "semantic_compute_ops": 1048576,
+      "logical_bytes": 4511744,
+      "serialized_memory_ops": 4,
+      "memory_instruction_bytes": 16,
+      "global_access_patterns": [
+        {"bytes_per_lane": 16, "lane_stride_bytes": 16, "weight": 1},
+        {"bytes_per_lane": 4, "lane_stride_bytes": 4, "weight": 1}
+      ]
+    }
+  }
+}

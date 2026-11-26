@@ -1,0 +1,13 @@
+workload,variant,cuda_event_ms,kernel_clock_cycles,ncu_gpc_cycles_elapsed,ncu_warp_inst_executed,ncu_thread_inst_executed,ncu_l1_hit_rate_pct,ncu_l2_hit_rate_pct,ncu_long_scoreboard_pct,ncu_math_pipe_throttle_pct,ncu_profile_wall_s,profile_status
+vec_add,naive,0.094208,501,5067,43014,1376262,75.00,99.53,56.79,0.31,1.69,success
+vec_add,optimized,0.091136,465,5602,10246,327686,0,56.72,50.61,0.05,1.65,success
+gemv,naive,0.202752,270926,275951,72590,2322694,87.81,5.28,94.16,0.00,1.91,success
+gemv,optimized,0.089088,3521,12416,80006,2560006,43.90,16.13,78.17,0.22,1.65,success
+gemm_simt,naive,0.133120,7845,17859,323590,10354694,86.82,89.48,71.63,0.13,1.77,success
+gemm_simt,optimized,0.365248,6160,13138,212486,6799366,0,89.34,47.43,0.12,1.69,success
+rmsnorm,naive,0.249856,437294,439425,25946,830086,90.62,92.27,94.16,0,1.66,success
+rmsnorm,optimized,0.096256,3028,7993,27142,868358,33.33,56.11,56.32,0.38,1.86,success
+transpose,naive,0.109568,392,127511,2883590,92274694,54.18,77.51,56.80,0.09,1.88,success
+transpose,optimized,0.060416,676,47839,4194310,134217734,0.11,50.21,62.61,0.57,1.68,success
+softmax,naive,0.292864,619254,623022,163654,5236742,89.84,92.47,75.34,0,1.67,success
+softmax,optimized,0.059392,8253,13092,177414,5677062,50.00,56.81,29.35,0.28,1.69,success

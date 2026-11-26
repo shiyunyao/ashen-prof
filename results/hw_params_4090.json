@@ -1,0 +1,79 @@
+{
+  "device": {
+    "name": "NVIDIA GeForce RTX 4090",
+    "compute_capability": "8.9",
+    "sm_count": 128,
+    "global_memory_bytes": 25336807424,
+    "global_memory_mib": 24564,
+    "l2_cache_bytes": 75497472,
+    "l2_cache_mib": 72,
+    "memory_bus_width_bits": 384,
+    "theoretical_memory_bandwidth_gb_per_s": 1008,
+    "driver_version": "615.71.09",
+    "cuda_toolkit": "13.4.59",
+    "selected_physical_gpu": 0,
+    "selection_basis": "GPU 0 used 1 MiB at audit time; GPU 6 was excluded because it used 15310 MiB"
+  },
+  "hardware_specification": {
+    "sm_count": 128,
+    "l2_cache_mib": 72,
+    "memory_bus_width_bits": 384,
+    "theoretical_memory_bandwidth_gb_per_s": 1008
+  },
+  "measured_pointer_chase": {
+    "method": "single-thread dependent pointer chase measured with device clock64 and CUDA events",
+    "source_log": "results/evidence/latency_bench.log",
+    "l1": {
+      "working_set_bytes": 32768,
+      "iterations": 100000,
+      "clock_cycles": 4059503,
+      "cycles_per_access": 40.595,
+      "event_ms": 1.606496,
+      "measurement_revision": "cache-line-granular Fisher-Yates pointer chain"
+    },
+    "l2": {
+      "working_set_bytes": 8388608,
+      "iterations": 200000,
+      "clock_cycles": 59124496,
+      "cycles_per_access": 295.622,
+      "event_ms": 23.326719,
+      "measurement_revision": "cache-line-granular Fisher-Yates pointer chain"
+    },
+    "dram": {
+      "working_set_bytes": 268435456,
+      "iterations": 2097152,
+      "clock_cycles": 1286884202,
+      "cycles_per_access": 613.634,
+      "event_ms": 483.112610,
+      "measurement_revision": "256 MiB cache-line-granular Fisher-Yates pointer chain; one full ring pass without warmup"
+    },
+    "shared_memory": {
+      "working_set_bytes": 32768,
+      "iterations": 100000,
+      "clock_cycles": 3000140,
+      "cycles_per_access": 30.001,
+      "event_ms": 1.139424,
+      "measurement_revision": "cache-line-granular Fisher-Yates pointer chain"
+    }
+  },
+  "observed_idle_state": {
+    "source": "nvidia-smi --id=0 --query-gpu",
+    "graphics_clock_mhz": 210,
+    "memory_clock_mhz": 405,
+    "maximum_graphics_clock_mhz": 3120,
+    "maximum_memory_clock_mhz": 10501,
+    "power_draw_w": 24.3,
+    "temperature_c": 35
+  },
+  "collection_notes": {
+    "frequency_lock": false,
+    "frequency_lock_reason": "sudo -n true failed because a password is required",
+    "ncu_available": true,
+    "ncu_version": "2026.3.0.0",
+    "clock64_event_fallback_used": true,
+    "pointer_chase_revision": "Fisher-Yates permutation over 128B cache-line nodes; dependent load uses node index times 32 words; DRAM uses one full 256 MiB ring pass without warmup",
+    "dram_measurement_interpretation": "Measured 613.634 GPU clock cycles/access with a randomized 256 MiB dependent chain covering all cache-line nodes; the observed value is retained without substitution.",
+    "cuda_12_gate": false,
+    "cuda_12_gate_reason": "CUDA 13.4 was available; no CUDA 12.x toolkit was found in standard roots"
+  }
+}

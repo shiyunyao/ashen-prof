@@ -1,0 +1,5 @@
+device=NVIDIA GeForce RTX 4090,compute_capability=8.9,global_memory=25336807424,l2_bytes=75497472,sm_count=128
+l1_pointer_chase,bytes=32768,iterations=100000,clock_cycles=4059503,cycles_per_access=40.595,event_ms=1.606496,result=171
+l2_pointer_chase,bytes=8388608,iterations=200000,clock_cycles=59124496,cycles_per_access=295.622,event_ms=23.326719,result=8526
+dram_pointer_chase,bytes=268435456,iterations=2097152,clock_cycles=1286884202,cycles_per_access=613.634,event_ms=483.112610,result=0
+shared_memory,bytes=32768,iterations=100000,clock_cycles=3000140,cycles_per_access=30.001,event_ms=1.139424,result=201

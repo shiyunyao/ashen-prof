@@ -1,0 +1,69 @@
+{
+  "schema": "rtx4090_modeling.v6.1",
+  "mode": "offline_reproduction",
+  "cuda_visible_devices": "not_used",
+  "gpu_or_ncu_invoked": false,
+  "vprof_sha256": "5375d4369fa9950ddcc6c7f62e7abe74cade14834c50dfcc0930e106e5f8e967",
+  "reproduction_script_sha256": "4e33771f3beab2c5656466ab74846155a9b39e9783f2ab17738049d8c7440cdb",
+  "hardware_sha256": "877c1b387768526b6e7eff99269ccf17fbd28a2b9ccefeffb6d320019b05c2bd",
+  "inputs_sha256": {
+    "qwen14b_ground_truth_ncu.csv": "9775f747b3b2f42182a8033fa01b71f4d4e211567d2382b71e7c1752338165a7",
+    "qwen7b_ground_truth_ncu.csv": "c75d01069e7fa0a0fe87f3d393fdbff3f11b5f42fa6a8250efa37ea866682061",
+    "ground_truth_ncu.csv": "232e3e97a3eae0524951c0257acb9581b13242602670d289cb926f8b8093e88f"
+  },
+  "outputs_sha256": {
+    "qwen14b_fast_model.csv": "ad833853e1e71e9ddb8a379b0b28129f1d9bbfb3bf6e46be57feaa48227be525",
+    "qwen7b_fast_model.csv": "df4f659fdff9b1ceab2fcafa3cc2a1e3a6d4941d4c9bb8b015bed687dc255cbf",
+    "fast_model_results.csv": "0ed4b153011c07754dd7eb880bb376e5c1a3c3c019e90320ab81eb3e09c7d0e0",
+    "offline_summary.csv": "84f7b7f06b7d1a00340b776f1fb5e3f5783c307ace9b85573e2f848908621a1c"
+  },
+  "cache_sha256": {
+    "qwen14b_decode_v5.res": "a3fb1bdedc2c2d5e939dc10a685655236782debfd502e75ffda8aa5cadb392ef",
+    "qwen14b_decode_v5.sass": "c6796b844996b5c4a292f229f5aacc40fd05481e2eb68bc36088b0e086ccc22b",
+    "qwen7b_decode.res": "4ff9a56f70d675544bc91ad1773e9dd0c5a751bfa44b62405077beca4d20b3c4",
+    "qwen7b_decode.sass": "85de10c7e4751745ba221c7b678c892d0480bcd7ea6f0e2969379067386d8ef7",
+    "workloads.res": "9848bee7fcca88ac4531b05f89efd9b845b25ea2e3051c976cbd9012cddcc35a",
+    "workloads.sass": "542e04893eaf93303770f2f29eec4b2306a783541a188f88e326beeeb2c5126e"
+  },
+  "summary": [
+    {
+      "model": "qwen14b",
+      "seq_len": 512,
+      "ncu_total_cycles": 42251846.0,
+      "vprof_total_cycles": 46730308.973,
+      "relative_error_pct": 10.59944924773227,
+      "status": "success"
+    },
+    {
+      "model": "qwen14b",
+      "seq_len": 4096,
+      "ncu_total_cycles": 50713912.0,
+      "vprof_total_cycles": 56105487.197,
+      "relative_error_pct": 10.63135337893081,
+      "status": "success"
+    },
+    {
+      "model": "qwen7b",
+      "seq_len": 512,
+      "ncu_total_cycles": 22526372.0,
+      "vprof_total_cycles": 24212220.775000002,
+      "relative_error_pct": 7.483889438565616,
+      "status": "success"
+    },
+    {
+      "model": "qwen7b",
+      "seq_len": 4096,
+      "ncu_total_cycles": 27326671.0,
+      "vprof_total_cycles": 29619873.263,
+      "relative_error_pct": 8.391809829305592,
+      "status": "success"
+    },
+    {
+      "model": "basic_6_workloads",
+      "ordering_correct": 6,
+      "ordering_total": 6,
+      "status": "success"
+    }
+  ],
+  "command": "./scripts/reproduce_v6_1.sh"
+}

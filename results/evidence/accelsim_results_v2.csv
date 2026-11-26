@@ -1,0 +1,9 @@
+workload,variant,sim_cycles,sim_instructions,l1d_miss_rate,l2_miss_rate,simulation_wall_s,status,source_log_release_status,trace_release_status,notes
+vec_add,naive,6871,1310725,0.2500,0.8000,3.70,success,not_in_release,not_in_release,traces use vec_add=2^16; dram_latency=614; Ada opcode compatibility shim
+vec_add,optimized,7128,311301,1.0000,0.5000,2.29,success,not_in_release,not_in_release,traces use vec_add=2^16; dram_latency=614; Ada opcode compatibility shim
+gemv,naive,276618,2318853,0.1261,0.0010,24.56,success,not_in_release,not_in_release,same-source reduced-trace rerun; dram_latency=614; Ada opcode compatibility shim
+gemv,optimized,12388,2418565,0.5608,0.0009,8.63,success,not_in_release,not_in_release,same-source reduced-trace rerun; dram_latency=614; Ada opcode compatibility shim
+gemm_simt,naive,13413,10256389,0.1318,0.0589,11.07,success,not_in_release,not_in_release,traces use GEMM=128x128x128; dram_latency=614; Ada opcode compatibility shim
+gemm_simt,optimized,11520,6750213,1.0000,0.0589,6.62,success,not_in_release,not_in_release,traces use GEMM=128x128x128; dram_latency=614; Ada opcode compatibility shim
+rmsnorm,naive,398988,828421,0.1250,0.1000,27.43,success,not_in_release,not_in_release,same-source reduced-trace rerun; dram_latency=614; Ada opcode compatibility shim
+rmsnorm,optimized,8778,831493,0.6667,0.5000,2.28,success,not_in_release,not_in_release,same-source reduced-trace rerun; dram_latency=614; Ada opcode compatibility shim

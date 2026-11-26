@@ -1,0 +1,13 @@
+workload,variant,ncu_cycles,vprof_cycles,relative_error_pct,vprof_bottleneck,wave_overhead_cycles,status,hardware_opt_faster,vprof_opt_faster,ordering_correct
+vec_add,naive,5067.0,5422.53,7.016577856719948,Memory-bound,4000.0,success,,,
+vec_add,optimized,5602.0,5429.959,-3.07106390574795,Memory-bound,4000.0,success,False,False,True
+gemv,naive,275951.0,313813.403,13.720697877521731,Latency-bound,4000.0,success,,,
+gemv,optimized,12416.0,11371.207,-8.414892074742266,Memory-bound,4000.0,success,True,True,True
+gemm_simt,naive,17859.0,58354.213,226.7496108404726,Memory-bound,4000.0,success,,,
+gemm_simt,optimized,13138.0,11489.023,-12.551202618358964,Memory-bound,4000.0,success,True,True,True
+rmsnorm,naive,439425.0,613661.635,39.6510519428799,Latency-bound,4000.0,success,,,
+rmsnorm,optimized,7993.0,12821.54,60.40960840735645,Latency-bound,4000.0,success,True,True,True
+transpose,naive,127511.0,406024.408,218.4230442863753,Memory-bound,8200.0,success,,,
+transpose,optimized,47839.0,98486.868,105.87150233073434,Memory-bound,8200.0,success,True,True,True
+softmax,naive,623022.0,916469.411,47.10064989679337,Latency-bound,4000.0,success,,,
+softmax,optimized,13092.0,17713.549,35.30055759242285,Latency-bound,4000.0,success,True,True,True

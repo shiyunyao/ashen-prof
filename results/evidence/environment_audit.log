@@ -1,0 +1,144 @@
+===== RTX 4090 modeling environment audit =====
+timestamp_utc=2026-11-25T19:40:48Z
+cwd=<repo>
+
+===== nvidia-smi =====
+Wed Nov 25 19:40:48 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 615.71.09              KMD Version: 615.71.09     CUDA UMD Version: 13.4     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Pe  rsistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 4090        On  |   00000000:17:00.0 Off |                  Off |
+|  0%   34C    P8             22W /  450W |       1MiB /  24564MiB |      0%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA GeForce RTX 4090        On  |   00000000:18:00.0 Off |                  Off |
+|  0%   28C    P8             20W /  450W |       1MiB /  24564MiB |      0%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   2  NVIDIA GeForce RTX 4090        On  |   00000000:31:00.0 Off |                  Off |
+|  0%   29C    P8             17W /  450W |       1MiB /  24564MiB |      0%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   3  NVIDIA GeForce RTX 4090        On  |   00000000:32:00.0 Off |                  Off |
+|  0%   35C    P8             23W /  450W |       1MiB /  24564MiB |      0%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   4  NVIDIA GeForce RTX 4090        On  |   00000000:98:00.0 Off |                  Off |
+|  0%   33C    P8             17W /  450W |       1MiB /  24564MiB |      0%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   5  NVIDIA GeForce RTX 4090        On  |   00000000:99:00.0 Off |                  Off |
+|  0%   30C    P8             26W /  450W |       1MiB /  24564MiB |      0%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   6  NVIDIA GeForce RTX 4090        On  |   00000000:B1:00.0 Off |                  Off |
+| 30%   51C    P2            281W /  450W |   15310MiB /  24564MiB |     94%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   7  NVIDIA GeForce RTX 4090        On  |   00000000:B2:00.0 Off |                  Off |
+|  0%   31C    P8             19W /  450W |       1MiB /  24564MiB |      0%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    6   N/A  N/A         2355139      C   ...3/envs/qwen25_eval/bin/python      15300MiB |
++-----------------------------------------------------------------------------------------+
+nvidia-smi_exit=0
+
+===== nvidia-smi query =====
+0, NVIDIA GeForce RTX 4090, 1 MiB, 24564 MiB, 615.71.09, Exclusive_Process
+1, NVIDIA GeForce RTX 4090, 1 MiB, 24564 MiB, 615.71.09, Exclusive_Process
+2, NVIDIA GeForce RTX 4090, 1 MiB, 24564 MiB, 615.71.09, Exclusive_Process
+3, NVIDIA GeForce RTX 4090, 1 MiB, 24564 MiB, 615.71.09, Exclusive_Process
+4, NVIDIA GeForce RTX 4090, 1 MiB, 24564 MiB, 615.71.09, Exclusive_Process
+5, NVIDIA GeForce RTX 4090, 1 MiB, 24564 MiB, 615.71.09, Exclusive_Process
+6, NVIDIA GeForce RTX 4090, 15310 MiB, 24564 MiB, 615.71.09, Exclusive_Process
+7, NVIDIA GeForce RTX 4090, 1 MiB, 24564 MiB, 615.71.09, Exclusive_Process
+nvidia-smi_query_exit=0
+
+===== nvcc --version =====
+/bin/bash: line 21: nvcc: command not found
+nvcc_exit=127
+
+===== gcc --version =====
+gcc (Ubuntu 12.3.0-1ubuntu1~22.04.3) 12.3.0
+Copyright (C) 2022 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+gcc_exit=0
+
+===== g++ --version =====
+g++ (Ubuntu 12.3.0-1ubuntu1~22.04.3) 12.3.0
+Copyright (C) 2022 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+g++_exit=0
+
+===== ncu --version =====
+/bin/bash: line 33: ncu: command not found
+ncu_exit=127
+
+===== df -h . =====
+Filesystem                             Size  Used Avail Use% Mounted on
+/dev/mapper/ExtraSpaceVG-ExtraSpaceLV   11T  7.8T  2.2T  79% /home
+df_exit=0
+
+===== sudo -n true =====
+sudo: a password is required
+sudo_noninteractive_exit=1
+
+===== compiler versions =====
+gcc_major=12
+gxx_major=12
+compatibility_note=g++ >= 12; use a compatible compiler or adjusted flags if Accel-Sim compilation fails
+
+===== toolkit discovery follow-up =====
+nvcc_path=/usr/local/cuda/bin/nvcc
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2026 NVIDIA Corporation
+Built on Mon_Aug_03_13:24:11_PDT_2026
+Cuda compilation tools, release 13.4, V13.4.59
+Build cuda_13.4.r13.4/compiler.38657139_0
+nvcc_cuda_exit=0
+ncu_path=/usr/local/cuda/bin/ncu
+NVIDIA (R) Nsight Compute Command Line Profiler
+Copyright (c) 2018-2026 NVIDIA Corporation
+Version 2026.3.0.0 (build 38525999) (public-release)
+ncu_cuda_exit=0
+nvcc_path=/usr/local/cuda-13/bin/nvcc
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2026 NVIDIA Corporation
+Built on Mon_Aug_03_13:24:11_PDT_2026
+Cuda compilation tools, release 13.4, V13.4.59
+Build cuda_13.4.r13.4/compiler.38657139_0
+nvcc_cuda-13_exit=0
+ncu_path=/usr/local/cuda-13/bin/ncu
+NVIDIA (R) Nsight Compute Command Line Profiler
+Copyright (c) 2018-2026 NVIDIA Corporation
+Version 2026.3.0.0 (build 38525999) (public-release)
+ncu_cuda-13_exit=0
+nvcc_path=/usr/local/cuda-13.4/bin/nvcc
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2026 NVIDIA Corporation
+Built on Mon_Aug_03_13:24:11_PDT_2026
+Cuda compilation tools, release 13.4, V13.4.59
+Build cuda_13.4.r13.4/compiler.38657139_0
+nvcc_cuda-13.4_exit=0
+ncu_path=/usr/local/cuda-13.4/bin/ncu
+NVIDIA (R) Nsight Compute Command Line Profiler
+Copyright (c) 2018-2026 NVIDIA Corporation
+Version 2026.3.0.0 (build 38525999) (public-release)
+ncu_cuda-13.4_exit=0
+cuda_toolkit_note=CUDA 13.4 toolkit found outside PATH; no CUDA 12.x toolkit found in standard roots
+selected_gpu_candidates=0,1,2,3,4,5,7 (each 1 MiB used; GPU 6 excluded with 15310 MiB used)
+planned_cuda_visible_devices=0

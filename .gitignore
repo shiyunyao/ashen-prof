@@ -1,0 +1,76 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local environments and credentials
+.venv/
+venv/
+env/
+.env
+.env.*
+.aws/
+.codex/
+.agents/
+.local-libs/
+
+# CUDA and native build outputs
+*.o
+*.a
+*.so
+*.out
+*.cubin
+*.fatbin
+*.ptx
+*.nvvm
+compile_commands.json
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+
+# Project-specific generated binaries and build trees
+microbench/latency_bench
+workloads/llm_kernels
+workloads/qwen14b_decode
+workloads/qwen14b_decode_v5
+workloads/qwen14b_down_proj_slice
+workloads/qwen14b_down_proj_wave
+workloads/qwen7b_decode
+workloads/workloads
+accel-sim/gpu-simulator/build/
+accel-sim/gpu-simulator/bin/
+accel-sim/gpu-simulator/gpgpu-sim/bin/
+accel-sim/gpu-simulator/gpgpu-sim/lib/
+accel-sim/util/tracer_nvbit/nvbit_release/
+
+# NVBit and simulator run products
+traces/
+traces_v2/
+traces_llm/
+traces_qwen14b_tier1/
+traces_qwen14b_tier1_v5/
+**/perf_counter*.csv.gz
+**/gpgpu_inst_stats.txt
+
+# Local editor and assistant state
+.idea/
+.vscode/
+.cursor/
+.claude/
+
+# Temporary reports and logs
+*.log
+*.tmp
+*.swp
+
+# Keep the checked-in reproducibility fixtures and evidence explicit.
+!results/v6_1/
+!results/v6_1/**
+!results/evidence/
+!results/evidence/**
+!fast_profiler/cache_v6_1/
+!fast_profiler/cache_v6_1/**

@@ -1,0 +1,201 @@
+{
+  "qwen7b_rmsnorm_attn": {
+    "optimized": {
+      "kernel_key": "rmsnorm_attn_kernel",
+      "grid_ctas": 1,
+      "threads_per_cta": 256,
+      "active_threads": 256,
+      "semantic_compute_ops": 10752,
+      "logical_bytes": 32256,
+      "serialized_memory_ops": 2,
+      "memory_instruction_bytes": 4,
+      "loop_trip_count": 14,
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 4,
+          "lane_stride_bytes": 4,
+          "weight": 2
+        }
+      ]
+    }
+  },
+  "qwen7b_qkv_proj": {
+    "optimized": {
+      "kernel_key": "qkv_proj_kernel",
+      "grid_ctas": 576,
+      "threads_per_cta": 256,
+      "active_threads": 147456,
+      "semantic_compute_ops": 16515072,
+      "logical_bytes": 9322496,
+      "serialized_memory_ops": 14,
+      "memory_instruction_bytes": 4,
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 4,
+          "lane_stride_bytes": 4,
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "qwen7b_decode_attention_splitk": {
+    "optimized": {
+      "kernel_key": "decode_attention_splitk_kernel",
+      "grid_ctas": 448,
+      "threads_per_cta": 128,
+      "active_threads": 57344,
+      "semantic_compute_ops": 58720256,
+      "logical_bytes": 58967552,
+      "serialized_memory_ops": 256,
+      "memory_instruction_bytes": 4,
+      "loop_trip_count": 256,
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 2,
+          "lane_stride_bytes": 2,
+          "weight": 2
+        },
+        {
+          "bytes_per_lane": 4,
+          "lane_stride_bytes": 4,
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "qwen7b_decode_attention_reduce": {
+    "optimized": {
+      "kernel_key": "decode_attention_reduce_kernel",
+      "grid_ctas": 28,
+      "threads_per_cta": 128,
+      "active_threads": 3584,
+      "semantic_compute_ops": 114688,
+      "logical_bytes": 247296,
+      "serialized_memory_ops": 16,
+      "memory_instruction_bytes": 4,
+      "loop_trip_count": 16,
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 4,
+          "lane_stride_bytes": 4,
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "qwen7b_o_proj": {
+    "optimized": {
+      "kernel_key": "o_proj_kernel",
+      "grid_ctas": 448,
+      "threads_per_cta": 256,
+      "active_threads": 114688,
+      "semantic_compute_ops": 12845056,
+      "logical_bytes": 7254016,
+      "serialized_memory_ops": 14,
+      "memory_instruction_bytes": 4,
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 4,
+          "lane_stride_bytes": 4,
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "qwen7b_rmsnorm_mlp": {
+    "optimized": {
+      "kernel_key": "rmsnorm_mlp_kernel",
+      "grid_ctas": 1,
+      "threads_per_cta": 256,
+      "active_threads": 256,
+      "semantic_compute_ops": 10752,
+      "logical_bytes": 32256,
+      "serialized_memory_ops": 2,
+      "memory_instruction_bytes": 4,
+      "loop_trip_count": 14,
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 4,
+          "lane_stride_bytes": 4,
+          "weight": 2
+        }
+      ]
+    }
+  },
+  "qwen7b_gate_up_proj": {
+    "optimized": {
+      "kernel_key": "gate_up_proj_kernel",
+      "grid_ctas": 4736,
+      "threads_per_cta": 256,
+      "active_threads": 1212416,
+      "semantic_compute_ops": 135790592,
+      "logical_bytes": 76548096,
+      "serialized_memory_ops": 14,
+      "memory_instruction_bytes": 4,
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 4,
+          "lane_stride_bytes": 4,
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "qwen7b_silu_mul": {
+    "optimized": {
+      "kernel_key": "silu_mul_kernel",
+      "grid_ctas": 74,
+      "threads_per_cta": 256,
+      "active_threads": 18944,
+      "semantic_compute_ops": 56832,
+      "logical_bytes": 227328,
+      "serialized_memory_ops": 1,
+      "memory_instruction_bytes": 4,
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 4,
+          "lane_stride_bytes": 4,
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "qwen7b_down_proj": {
+    "optimized": {
+      "kernel_key": "down_proj_kernel",
+      "grid_ctas": 448,
+      "threads_per_cta": 256,
+      "active_threads": 114688,
+      "semantic_compute_ops": 67895296,
+      "logical_bytes": 38281216,
+      "serialized_memory_ops": 74,
+      "memory_instruction_bytes": 4,
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 4,
+          "lane_stride_bytes": 4,
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "qwen7b_lm_head": {
+    "optimized": {
+      "kernel_key": "lm_head_kernel",
+      "grid_ctas": 19008,
+      "threads_per_cta": 256,
+      "active_threads": 4866048,
+      "semantic_compute_ops": 544997376,
+      "logical_bytes": 307183616,
+      "serialized_memory_ops": 14,
+      "memory_instruction_bytes": 4,
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 4,
+          "lane_stride_bytes": 4,
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

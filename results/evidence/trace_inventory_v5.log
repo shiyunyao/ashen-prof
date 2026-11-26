@@ -1,0 +1,10 @@
+trace_root,bytes,mib
+traces,487671301,465.080
+traces_v2,9964981,9.503
+traces_llm,8604369,8.206
+traces_qwen14b_tier1,1727370,1.647
+traces_qwen14b_tier1_v5,4188640,3.995
+TOTAL,512156661,488.431
+TOTAL_GIB,512156661,0.476983
+LIMIT_GIB,2147483648,2.000000
+STATUS,under_limit,1
