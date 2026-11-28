@@ -21,7 +21,11 @@
 
 脚本会直接读取本地固化的真值表、硬件参数、SASS/资源缓存与 Manifest，重新生成 `results/v6_1/` 下的预测结果，并自动校验基础算子排序与 CPU 耗时门禁。
 
-### 2. 在 RTX 4090 真机编译 CUDA Harness
+### 2. 离线复现 v7.0 VAAI
+
+运行 `./scripts/reproduce_v7_0.sh`，可在 CPU 上复现四对 VAAI 内核的预测、NCU 误差与排序门禁，并生成敏感性、预算 Pareto 和 versatility-tax DSE 表；完整结果见 `results/v7_0/` 与 `results/V7_VAAI_REPORT.md`。独立运行 `./scripts/run_v7_dse.sh` 可重建三份 DSE CSV。该流程仅使用 Python 3.10+、硬件参数、Manifest 与固化 SASS/资源缓存，不调用 GPU、CUDA 或 NCU；`results/v6_1/` 仍由独立冻结回归维护。
+
+### 3. 在 RTX 4090 真机编译 CUDA Harness
 
 如需在本地 4090 宿主机上重新编译微基准与大语言模型 Decode Harness（需具备 `nvcc`）：
 
@@ -48,7 +52,7 @@
 ### 适用与不适用边界
 
 * **当前舒适区：** Dense LLM 小 Batch Decode（W4A16 GEMV、FlashDecoding Split-K、RMSNorm）、访存合并度/Bank Conflict 敏感算子，以及动态 Shape 下的波次尾效应与硬件配比敏感性扫描。
-* **当前盲区：** 尚未建模 Ada 原生 Tensor Core（`HMMA`/`QMMA`）吞吐与 72 MiB 大 L2 Cache 复用距离，因此不适用于 Prefill 大尺寸 GEMM 或强 L2 复用负载的绝对周期预测。
+* **版本边界：** v6.1 不含 Tensor Core 或 L2 容量模型。v7.0 使用实测 FP16/FP32 HMMA 吞吐与热读溢出曲线，不等价于任意精度 Tensor Core 或逐地址缓存仿真。
 
 ---
 
@@ -59,7 +63,8 @@ fast_profiler/       通用 Tier 2 静态 Profiler (vprof.py) 与固化的 SASS/
 microbench/          L1/L2/DRAM/SMEM 指针追逐延迟微基准 CUDA 源码
 workloads/           基础校准算子、Qwen2.5-7B/14B Decode Harness 与 Manifest
 accel-sim/           Vendored Accel-Sim 源码及 SM89 配置与兼容层
-results/v6_1/        冻结的基准真值输入与离线复现输出（唯一活跃回归数据源）
+results/v6_1/        冻结的基准真值输入与离线复现输出
+results/v7_0/        VAAI 基准真值、预测与校验和
 results/evidence/    原始 NCU 采集证据与历史迭代审计记录（仅供溯源，不参与回归）
 scripts/             离线复现、CUDA 编译与校验入口脚本
 docs/                实验协议与第三方代码修改说明

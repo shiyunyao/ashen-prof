@@ -1,0 +1,5 @@
+{"case":"rmw","mib":32,"trial":0,"event_ms":0.019258,"checksum":-1518.53027}
+{"case":"rmw","mib":32,"trial":1,"event_ms":0.0193409994,"checksum":-1518.53027}
+{"case":"rmw","mib":32,"trial":2,"event_ms":0.0192230009,"checksum":-1518.53027}
+{"case":"rmw","mib":32,"trial":3,"event_ms":0.0192760006,"checksum":-1518.53027}
+{"case":"rmw","mib":32,"trial":4,"event_ms":0.0192670003,"checksum":-1518.53027}

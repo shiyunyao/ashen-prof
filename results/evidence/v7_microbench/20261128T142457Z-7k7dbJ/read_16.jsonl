@@ -1,0 +1,5 @@
+{"case":"read","mib":16,"trial":0,"event_ms":0.0054080002,"checksum":763.259949}
+{"case":"read","mib":16,"trial":1,"event_ms":0.00544100022,"checksum":763.259949}
+{"case":"read","mib":16,"trial":2,"event_ms":0.00538600003,"checksum":763.259949}
+{"case":"read","mib":16,"trial":3,"event_ms":0.00539099984,"checksum":763.259949}
+{"case":"read","mib":16,"trial":4,"event_ms":0.00539499987,"checksum":763.259949}

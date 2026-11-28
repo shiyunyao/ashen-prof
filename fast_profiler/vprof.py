@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from functools import lru_cache
 import json
 import math
 import os
@@ -12,6 +13,7 @@ import re
 import shutil
 import subprocess
 import time
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -232,6 +234,11 @@ def select_section(sections: dict[str, dict[str, Any]], kernel_key: str) -> dict
 
 
 def classify(opcodes: list[str]) -> dict[str, int]:
+    return _classify(tuple(opcodes)).copy()
+
+
+@lru_cache(maxsize=512)
+def _classify(opcodes: tuple[str, ...]) -> dict[str, int]:
     categories = {
         "fp32": 0,
         "integer": 0,
@@ -374,15 +381,20 @@ def shared_bank_model(spec: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def occupancy(spec: dict[str, Any], resources: dict[str, int], sm_count: int) -> dict[str, float]:
+def occupancy(spec: dict[str, Any], resources: dict[str, int], sm_count: int,
+              device: dict[str, Any] | None = None) -> dict[str, float]:
+    device = device or {}
     threads = int(spec["threads_per_cta"])
     warps_per_cta = math.ceil(threads / 32)
     registers = resources.get("registers_per_thread", 32)
     shared_bytes = resources.get("shared_bytes", 0)
-    register_limit = max(1, 65536 // max(1, registers * threads))
-    shared_limit = 32 if shared_bytes == 0 else max(1, (100 * 1024) // shared_bytes)
-    warp_limit = max(1, 48 // warps_per_cta)
-    ctas_per_sm = min(32, register_limit, shared_limit, warp_limit)
+    cta_limit = int(device.get('max_ctas_per_sm', 32))
+    register_limit = int(device.get('registers_per_sm', 65536)) // max(1, registers * threads)
+    shared_limit = int(device.get('shared_memory_bytes_per_sm', 100 * 1024)) // shared_bytes if shared_bytes else cta_limit
+    warp_limit = int(device.get('max_warps_per_sm', 48)) // warps_per_cta
+    ctas_per_sm = min(cta_limit, register_limit, shared_limit, warp_limit)
+    if ctas_per_sm < 1:
+        raise ValueError('CTA exceeds per-SM residency limits')
     active_warps_per_sm = ctas_per_sm * warps_per_cta
     waves = math.ceil(int(spec["grid_ctas"]) / (sm_count * ctas_per_sm))
     return {
@@ -393,6 +405,228 @@ def occupancy(spec: dict[str, Any], resources: dict[str, int], sm_count: int) ->
     }
 
 
+def resident_hit_rate(working_set: float, capacity: float, samples: list) -> float:
+    """Interpolate warm read miss bytes/payload in reference-capacity coordinates."""
+    if capacity <= 0:
+        return 0.0
+    size = working_set / capacity * 72.0
+    previous_size, previous_miss = 0.0, 0.0
+    for sample in sorted(samples, key=lambda point: point['working_set_mib']):
+        next_size = sample['working_set_mib']
+        miss = min(1.0, max(0.0, sample['dram_bytes_per_payload_byte']))
+        if size <= next_size:
+            fraction = (size - previous_size) / (next_size - previous_size)
+            return 1 - (previous_miss + fraction * (miss - previous_miss))
+        previous_size, previous_miss = next_size, miss
+    return 1 - previous_miss
+
+
+def staged_body(body: list, regions: list, loads: list) -> list:
+    """Count bulk and remainder paths of unrolled, scalar global-to-shared copies."""
+    nested = [region for region in regions if body[0]['pc'] <= region[0]['pc']
+              and region[-1]['pc'] < body[-1]['pc']
+              and any(inst['opcode'].startswith('LDG.') for inst in region)]
+    if not loads or len(nested) != len(loads):
+        return body
+    result = []
+    remaining = body
+    for region, copies in zip(nested, loads):
+        start = remaining.index(region[0])
+        setup = remaining[:start]
+        unroll = sum(inst['opcode'].startswith('LDG.') for inst in region)
+        trips, remainder = divmod(copies, unroll)
+        # A peeled prefix can skip up to (unroll - 1 - remainder) loads.
+        # Only discard a forward branch arm entirely bypassed by that remainder.
+        skip_budget = unroll - 1 - remainder
+        index = 0
+        while index < len(setup):
+            inst = setup[index]
+            result.append(inst)
+            index += 1
+            target = BRANCH_TARGET_RE.search(inst['line'])
+            if not target or '@' not in inst['line']:
+                continue
+            dest = int(target.group(1), 16)
+            arm = [item for item in setup[index:] if item['pc'] < dest]
+            skipped = sum(item['opcode'].startswith('LDG.') for item in arm)
+            if dest < region[0]['pc'] and 0 < skipped <= skip_budget:
+                index += len(arm)
+                skip_budget -= skipped
+        result.extend(region * trips)
+        remaining = remaining[start + len(region):]
+    return result + remaining
+
+
+def warp_instruction_mix(spec: dict, section: dict, bytes_per_request: float) -> tuple[dict, float]:
+    """Use warp, not lane, instructions. Anchor loop trips to MMA or MAC work."""
+    regions = loop_regions(section)
+    tensor = classify(section['opcodes'])['tensor']
+    anchor = ('HMMA', 'IMMA', 'WGMMA') if tensor else ('FFMA', 'FMA')
+    loops = [region for region in regions if any(inst['opcode'].startswith(anchor) for inst in region)]
+    region = min(loops, key=len) if loops else section.get('instructions', [])
+    body = staged_body(region, regions, spec.get('staged_loads_per_lane', [])) if tensor and region else region
+    opcodes = [inst['opcode'] for inst in body] if body else section['opcodes']
+    counts = classify(opcodes)
+    warp_hmma = spec.get('warp_hmma_count', 0)
+    if tensor or warp_hmma:
+        if not warp_hmma and all(op.startswith('HMMA.16816') for op in opcodes if op.startswith(anchor)):
+            warp_hmma = spec['semantic_compute_ops'] / 4096
+        if not warp_hmma:
+            raise ValueError('warp_hmma_count required for unknown MMA shape')
+        scale = warp_hmma / max(1, counts['tensor'])
+    else:
+        flops = 2 * sum(op.startswith(anchor) for op in opcodes) or counts['fp32']
+        scale = spec['semantic_compute_ops'] / (32 * flops) if flops else (
+            spec['logical_bytes'] / (32 * spec['memory_instruction_bytes'] * max(1, counts['global'])))
+    mix = Counter({key: value * scale for key, value in Counter(opcodes).items()})
+    if loops and not tensor and not counts['global']:
+        enclosing = [outer for outer in regions if outer[0]['pc'] <= region[0]['pc'] and
+                     outer[-1]['pc'] >= region[-1]['pc'] and any(i['opcode'].startswith('LDG') for i in outer)]
+        if enclosing:
+            staging = [inst['opcode'] for inst in min(enclosing, key=len)
+                       if not region[0]['pc'] <= inst['pc'] <= region[-1]['pc']]
+            requests = spec.get('total_access_bytes', spec['logical_bytes']) / bytes_per_request
+            weight = requests / classify(staging)['global']
+            mix.update({key: count * weight for key, count in Counter(staging).items()})
+    if loops and tensor:
+        outside = [inst['opcode'] for inst in section['instructions']
+                   if not region[0]['pc'] <= inst['pc'] <= region[-1]['pc']]
+        if 'EXIT' in outside:
+            outside = outside[:outside.index('EXIT') + 1]
+        warps = spec['grid_ctas'] * math.ceil(spec['threads_per_cta'] / 32)
+        mix.update({key: count * warps for key, count in Counter(outside).items()})
+    dynamic = dict.fromkeys(counts, 0.0)
+    for opcode, count in mix.items():
+        for category, present in classify([opcode]).items():
+            if present:
+                dynamic[category] += count
+    dynamic['tensor'] = warp_hmma
+    return dynamic, mix['HADD2.F32']
+
+
+@lru_cache(maxsize=512)
+def _tag_geometry(patterns_key: tuple) -> tuple[float, float]:
+    tags = payload = 0.0
+    for encoded in patterns_key:
+        pattern = dict(encoded)
+        lanes = pattern.get('lanes', 32)
+        width = pattern['bytes_per_lane']
+        addresses = (lane_address_offset(pattern, lane) for lane in range(lanes))
+        lines = {byte // 128 for start in addresses for byte in range(start, start + width)}
+        tags += len(lines) * pattern.get('weight', 1)
+        payload += width * lanes * pattern.get('weight', 1)
+    return tags, payload
+
+
+def tag_issue_cycles(spec: dict, access: float, sectors: float, active_sms: float, rate: float) -> float:
+    """One tag lookup or up to `rate` sectors per L1TEX wavefront."""
+    patterns_key = tuple(tuple(sorted(pattern.items())) for pattern in spec.get('global_access_patterns', []))
+    tags, payload = _tag_geometry(patterns_key)
+    return max(sectors / rate, access * tags / payload if payload else 0) / active_sms
+
+
+def multi_regime_cycles(spec: dict, section: dict, hardware: dict, occ: dict,
+                        transactions: dict, conflict: float, critical: float) -> dict:
+    device = hardware['device']
+    bench = hardware.get('v7_microbench', {})
+    streaming = bench.get('streaming_bandwidth', {})
+    sm_count = device['sm_count']
+    grid = spec['grid_ctas']
+    active_sms = min(grid, sm_count)
+    warps = min(occ['active_warps_per_sm'], grid * occ['warps_per_cta'] / active_sms)
+    waves_per_sm = math.ceil(grid / active_sms)
+    wave_util = grid / (active_sms * waves_per_sm)
+    amplification = transactions['sector_amplification']
+    dynamic, conversions = warp_instruction_mix(spec, section, transactions['logical_bytes_per_warp'])
+    total = sum(dynamic.values())
+    tensor = 0.0
+    if dynamic['tensor']:
+        pipe = bench.get('hmma_fp16_fp32')
+        if not pipe:
+            raise ValueError('tensor model needs the measured HMMA pipe rate')
+        rate = pipe['device_warp_hmma_per_gpc_cycle'] / 128 * device.get('tensor_throughput_scale', 1.0)
+        rate = min(rate, warps / pipe['dependent_cycles_per_hmma'])
+        tensor = dynamic['tensor'] / (rate * active_sms * wave_util)
+    schedulers = 4
+    overhead = device.get('non_math_overhead_scale', 1.0)
+    if overhead < 0:
+        raise ValueError('non_math_overhead_scale must be nonnegative')
+    issue = (total - dynamic['tensor'] + (overhead - 1) * (dynamic['integer'] + dynamic['control'])) / schedulers
+    int_pipe = dynamic['integer'] * overhead / 2
+    lsu_pipe = dynamic['shared'] * conflict + dynamic['global']
+    alpha = DEFAULT_OVERLAP_ALPHA
+    arithmetic = max(int_pipe, conversions, dynamic['sfu'] * 2, dynamic['fp32'] / schedulers)
+    simt = max(issue, max(arithmetic, lsu_pipe) + alpha * min(arithmetic, lsu_pipe)) / (active_sms * wave_util)
+    compute = max(simt, tensor) + alpha * min(simt, tensor)
+
+    access = spec.get('total_access_bytes', spec.get('effective_memory_bytes', spec['logical_bytes']))
+    hit = 0.0
+    l2_bw = dram_bw = 1008 / 2.52
+    if streaming:
+        l2_bw = streaming['l2_resident_read']['effective_bytes_per_gpc_cycle']
+        dram_bw = streaming['dram_dominated_read']['effective_bytes_per_gpc_cycle']
+        if 'working_set_bytes' in spec:
+            hit = resident_hit_rate(spec['working_set_bytes'], device['l2_cache_bytes'], streaming['read'])
+    l2_bw *= device.get('l2_bw_scale', device.get('l2_bandwidth_scale', 1.0))
+    dram_bw *= (device['theoretical_memory_bandwidth_gb_per_s'] / 1008) * device.get('dram_bw_scale', 1.0)
+    sector_bytes = access * amplification
+    # A sparse gather without tile-local reuse forwards its unused sector bytes too.
+    fill = spec.get('sector_fill_fraction', 1 / max(1.0, amplification))
+    l2_bytes = min(sector_bytes, access / fill)
+    dram_bytes = l2_bytes * (1 - hit)
+    l2 = l2_bytes / l2_bw
+    dram = dram_bytes / dram_bw
+    lsu = tag_issue_cycles(spec, access, sector_bytes / 32, active_sms, device.get('l1_sector_throughput', 4))
+    chase = hardware['measured_pointer_chase']
+    latency = hit * chase['l2']['cycles_per_access'] + (1 - hit) * chase['dram']['cycles_per_access']
+    raw = spec['serialized_memory_ops'] * latency
+    exposed = raw / max(1, warps / schedulers)
+    # A CTA barrier drains the global-to-shared producer before the consumer runs.
+    # Charge one unhidden round trip per serialized tile per residency wave.
+    staged = any(op.startswith('BAR.') for op in section['opcodes']) and any(
+        op.startswith('STS') for op in section['opcodes'])
+    wave_latency = spec.get('cta_staged_load_rounds', 0) * latency * occ['waves'] if staged else 0.0
+    # The chip-side bandwidth and the SM-side L2 injection limit are separate roofs.
+    # This allows a few SMs to use more than their pro-rata share of DRAM.
+    injection = l2_bytes / (l2_bw / 128 * active_sms)
+    throughput = max(l2, injection, dram, lsu)
+    limits = {'Compute-Tensor' if tensor >= simt and tensor else 'Compute-SIMT': compute,
+              'L2-Bandwidth': max(l2, injection), 'DRAM-Bandwidth': dram,
+              'Latency-Exposed': lsu + exposed}
+    regime = max(limits, key=limits.get)
+    balanced = max(max(limits.values()), compute + wave_latency, critical) + alpha * min(compute, throughput)
+    skew = spec.get('cta_work_skew', 1.0)
+    tail = 0.0
+    bulk = balanced
+    if skew > 1:
+        hot = spec.get('hot_cta_count', min(sm_count, max(1, grid // skew)))
+        fraction = hot * (skew - 1) / grid
+        if not 0 < hot <= grid or not 0 < fraction < 1:
+            raise ValueError('inconsistent hot CTA count or max/mean work skew')
+        tail_sms = min(hot, sm_count)
+        local_share = fraction * active_sms / tail_sms
+        bulk = balanced * (1 - fraction)
+        tail = max(fraction * max(l2, dram), local_share * max(injection, compute, lsu),
+                   (skew - 1) * math.ceil(hot / tail_sms) * raw / max(1, occ['warps_per_cta'] / schedulers))
+        if tail > balanced * fraction:
+            regime = 'Wave-Tail-Skew'
+    wave_overhead = DEFAULT_LAUNCH_OVERHEAD + (occ['waves'] - 1) * DEFAULT_WAVE_SWITCH_OVERHEAD
+    cycles = bulk + tail + wave_overhead
+    bottleneck = ('Compute-bound' if regime.startswith('Compute') else
+                  'Latency-bound' if regime == 'Latency-Exposed' else 'Memory-bound')
+    return dict(dynamic_instruction_counts=dynamic, predicted_cycles=round(cycles, 3),
+                predicted_ms_at_2_52GHz=round(cycles / 2.52e6, 6), bottleneck=bottleneck, regime=regime,
+                versatility_tax_ratio=(total - dynamic['fp32'] - dynamic['tensor']) / total if total else 0,
+                l2_estimated_hit_rate=hit, l2_traffic_bytes=l2_bytes, dram_traffic_bytes=dram_bytes,
+                tensor_cycles=round(tensor, 3), simt_compute_cycles=round(simt, 3),
+                wave_overhead_cycles=round(wave_overhead, 3), overlap_alpha=alpha,
+                barrier_drain_cycles=round(wave_latency, 3),
+                l2_throughput_cycles=round(max(l2, injection), 3), dram_throughput_cycles=round(dram, 3),
+                lsu_sector_cycles=round(lsu, 3), skew_tail_cycles=round(tail, 3), compute_cycles=round(compute, 3),
+                throughput_cycles=round(throughput, 3), raw_latency_cycles=round(raw, 3),
+                latency_cycles=round(exposed, 3), exposed_latency_cycles=round(exposed, 3))
+
+
 def model(
     workload: str,
     variant: str,
@@ -401,12 +635,46 @@ def model(
     section: dict[str, Any],
     resources: dict[str, int],
 ) -> dict[str, Any]:
+    if hardware.get('dse_overrides'):
+        overrides = dict(hardware['dse_overrides'])
+        hardware = {**hardware, 'device': {**hardware['device'], **overrides}}
+        if 'l2_cache_mib' in overrides:
+            hardware['device']['l2_cache_bytes'] = int(overrides['l2_cache_mib'] * 1024 ** 2)
+        if 'dram_latency_cycles' in overrides or 'l2_latency_cycles' in overrides:
+            chase = {**hardware['measured_pointer_chase']}
+            for level in ('dram', 'l2'):
+                key = f'{level}_latency_cycles'
+                if key in overrides:
+                    chase[level] = {**chase[level], 'cycles_per_access': overrides[key]}
+            hardware['measured_pointer_chase'] = chase
     device = hardware["device"]
     counts = classify(section["opcodes"])
     global_model = global_transaction_model(spec)
     shared_model = shared_bank_model(spec)
     critical_path = critical_path_model(spec, section, hardware)
-    occupancy_info = occupancy(spec, resources, int(device["sm_count"]))
+    occupancy_info = occupancy(spec, resources, int(device["sm_count"]), device)
+    global_amplification = float(global_model['sector_amplification'])
+    row = {
+        'workload': workload, 'variant': variant, 'kernel': spec['kernel_key'],
+        'profiled_instruction_count': len(section['opcodes']), 'static_instruction_counts': counts,
+        'registers_per_thread': resources.get('registers_per_thread', 0), 'shared_bytes': resources.get('shared_bytes', 0),
+        'grid_ctas': spec['grid_ctas'], 'threads_per_cta': spec['threads_per_cta'],
+        'waves': occupancy_info['waves'], 'ctas_per_sm': occupancy_info['ctas_per_sm'],
+        'critical_path_cycles': round(critical_path['critical_path_cycles'], 3),
+        'critical_path_body_cycles': round(critical_path['critical_path_body_cycles'], 3),
+        'loop_count': int(critical_path['loop_count']),
+        'static_memory_bytes_per_iteration': memory_bytes_per_instruction(section['opcodes']),
+        'global_sector_amplification': round(global_amplification, 4),
+        'estimated_sectors_per_warp': round(float(global_model['sectors_per_warp']), 3),
+        'shared_bank_conflict_factor': round(float(shared_model['conflict_factor']), 4),
+        'global_pattern_count': int(global_model['pattern_count']), 'shared_pattern_count': int(shared_model['pattern_count']),
+    }
+    if 'v7_microbench' in hardware or spec.keys() & {
+        'working_set_bytes', 'total_access_bytes', 'cta_work_skew', 'warp_hmma_count'
+    }:
+        row.update(multi_regime_cycles(spec, section, hardware, occupancy_info, global_model,
+                                       shared_model['conflict_factor'], critical_path['critical_path_cycles']))
+        return row
     body_instruction_count = sum(
         counts[name]
         for name in ("fp32", "integer", "sfu", "tensor", "shared", "global", "other")
@@ -416,7 +684,6 @@ def model(
     dynamic_counts = {
         name: count * body_scale for name, count in counts.items()
     }
-    global_amplification = float(global_model["sector_amplification"])
     dynamic_counts["global"] = (
         float(spec["logical_bytes"])
         / float(spec["memory_instruction_bytes"])
@@ -484,41 +751,26 @@ def model(
         bottleneck = "Memory-bound"
     else:
         bottleneck = "Compute-bound"
-    return {
-        "workload": workload,
-        "variant": variant,
-        "kernel": spec["kernel_key"],
+    row.update({
         "predicted_cycles": round(predicted_cycles, 3),
         "predicted_ms_at_2_52GHz": round(predicted_cycles / 2.52e6, 6),
         "bottleneck": bottleneck,
-        "profiled_instruction_count": len(section["opcodes"]),
-        "static_instruction_counts": counts,
         "dynamic_instruction_counts": dynamic_counts,
-        "registers_per_thread": resources.get("registers_per_thread", 0),
-        "shared_bytes": resources.get("shared_bytes", 0),
-        "grid_ctas": spec["grid_ctas"],
-        "threads_per_cta": spec["threads_per_cta"],
-        "waves": occupancy_info["waves"],
-        "ctas_per_sm": occupancy_info["ctas_per_sm"],
         "compute_cycles": round(compute_cycles, 3),
         "throughput_cycles": round(throughput_cycles, 3),
         "latency_cycles": round(exposed_latency_cycles, 3),
         "raw_latency_cycles": round(raw_latency_cycles, 3),
         "exposed_latency_cycles": round(exposed_latency_cycles, 3),
         "overlap_alpha": overlap_alpha,
-        "critical_path_cycles": round(critical_path["critical_path_cycles"], 3),
-        "critical_path_body_cycles": round(critical_path["critical_path_body_cycles"], 3),
-        "loop_count": int(critical_path["loop_count"]),
         "wave_overhead_cycles": round(wave_overhead, 3),
-        "static_memory_bytes_per_iteration": memory_bytes_per_instruction(section["opcodes"]),
-        "global_sector_amplification": round(global_amplification, 4),
-        "estimated_sectors_per_warp": round(float(global_model["sectors_per_warp"]), 3),
-        "shared_bank_conflict_factor": round(
-            float(shared_model["conflict_factor"]), 4
-        ),
-        "global_pattern_count": int(global_model["pattern_count"]),
-        "shared_pattern_count": int(shared_model["pattern_count"]),
-    }
+    })
+    total = sum(dynamic_counts.values())
+    row.update(regime=('Latency-Exposed' if bottleneck == 'Latency-bound' else
+                       'Compute-SIMT' if compute_cycles > throughput_cycles else 'DRAM-Bandwidth'),
+               l2_estimated_hit_rate=0.0, tensor_cycles=0.0, l2_throughput_cycles=0.0,
+               dram_throughput_cycles=row['throughput_cycles'], lsu_sector_cycles=0.0, skew_tail_cycles=0.0,
+               versatility_tax_ratio=1 - (dynamic_counts['fp32'] + dynamic_counts['tensor']) / total if total else 0)
+    return row
 
 
 def write_csv(path: Path, row: dict[str, Any]) -> None:

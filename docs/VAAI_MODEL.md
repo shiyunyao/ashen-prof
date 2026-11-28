@@ -1,0 +1,28 @@
+# VAAI offline cycle model
+
+Run `./scripts/reproduce_v7_0.sh` with Python 3.10+. The workload and variant identify rows, not model parameters. NCU counters are comparison outputs only. New model diagnostics are available as Python/CLI JSON and in the v7 comparison CSV; the legacy CLI CSV schema is unchanged.
+
+`./scripts/run_v7_dse.sh` runs the offline multi-regime architecture sweeps and writes `dse_sensitivity.csv`, `dse_pareto.csv`, and `versatility_tax.csv`. DSE latency overrides are expressed in cycles and applied to the measured pointer-chase inputs; `l2_cache_mib` is converted to `l2_cache_bytes`. The normalized Pareto resource budget is an analytical proxy, not implementation PPA. See `results/V7_VAAI_REPORT.md` for generated results and limitations.
+
+## Compute
+
+Counts are warp instructions. Scale the MMA-containing loop by dynamic warp MMAs divided by the static MMAs in that loop. Count its prologue and epilogue once per launched warp. For peeled and unrolled scalar staging loops, `staged_loads_per_lane` specifies the tile payload per lane in each copy loop. The bulk and remainder path counts come from division by the SASS unroll factor. Without that descriptor the static body is an approximation. An `HMMA.16816` accounts for 4096 FLOPs, not 4096 SIMT instructions. Explicit counts for other MMA shapes still use the FP16/FP32 rate as a proxy, not a separate measurement.
+
+For SIMT MAC loops, scale the shortest MAC loop by `FLOPs / (32 * 2 * static_MACs)` and, if it has no global accesses, estimate the enclosing staging work separately from payload bytes per warp request. This is an instruction-mix estimate, not a dynamic trace. Tax is `1 - (FP32 + MMA) / all_warp_instructions`.
+
+Let `S = min(grid, SMs)`, `U = grid / (S * ceil(grid/S))`, and `W` be active warps per occupied SM, capped by registers, shared memory, warp slots and grid size. All bandwidths below are bytes/GPC cycle. Define `overlap(a,b) = max(a,b) + 0.25 * min(a,b)`, using the existing partial-overlap assumption, not a fitted coefficient.
+
+- `T_tensor = H / (S * U * min(15.95172234 * tensor_throughput_scale / 128, W / 33.03222656))`. Both rate and dependent latency are read from the hardware profile.
+- `A = max(INT/2, half_to_float, 2*SFU, FP32/4)`; `L = shared*bank_conflict + global`. `T_simt = max(non_tensor/4, overlap(A,L)) / (S*U)`. These are structural issue assumptions, not measured instruction-class throughputs.
+- `C = overlap(T_simt,T_tensor)`. Compute regimes identify the longer pipe, not the presence of an opcode.
+
+## Memory and CTA tails
+
+- Evaluate the measured read spill curve at `72 * working_set_bytes / l2_cache_bytes` (reference MiB). Linearly interpolate the clamped DRAM/payload fractions; `h = 1 - spill`. This is warm repeated-access residency, not compulsory-miss or replacement simulation.
+- `sector_bytes = payload * sector_amplification`. With temporal sector fill `q`, `L2_bytes = min(sector_bytes, payload/q)` and `DRAM_bytes = (1-h)*L2_bytes`. The default assumes no recovery of unused sector bytes. The tiled KV gather consumes all halves in each fetched sector before eviction, hence `q=1` even when the lanes of one instruction gather distinct sectors.
+- `T_L2 = max(L2_bytes/B_L2, I)`, `I = L2_bytes/(S * B_L2/128)` (per-SM injection); `T_DRAM = DRAM_bytes/B_DRAM`. `B_L2` and `B_DRAM` are the resident and spilling read medians scaled by `device.l2_bandwidth_scale` and `device.theoretical_memory_bandwidth_gb_per_s/1008` respectively.
+- `T_LSU = max(sectors/l1_sector_throughput, line_tags)/S`. By default four 32-byte sectors or one 128-byte line tag issue per SM cycle. Compute tag demand from the distinct lines in each weighted lane-address pattern. This is a wavefront approximation, not DRAM traffic.
+- `lat = h*295.622 + (1-h)*613.634`; `raw = serialized_ops*lat`; `E = raw/max(1,W/4)`. For barrier-synchronized staging, the CTA-side drain bound is `D = cta_staged_load_rounds * lat * waves`; the rounds count synchronized global producers, not their individual loads.
+- With `M = max(T_L2,T_DRAM,T_LSU)`, balanced service `B = max(C+D,T_L2,T_DRAM,T_LSU+E,critical_path) + 0.25*min(C,M)`.
+- Skew is maximum work divided by mean work. For `Hc` hot CTAs, `s = min(SMs,Hc)`, `f = Hc*(skew-1)/grid` is their extra fraction of **total** work. Bulk service is `(1-f)*B`. Tail service is `max(f*max(L2_bytes/B_L2,T_DRAM), f*S/s*max(I,C,T_LSU), (skew-1)*ceil(Hc/s)*raw/max(1,warps_per_CTA/4))`. Thus the tail can use the released chip bandwidth but cannot inherit inactive SMs' injection capacity, compute or latency hiding. The explicit routing has `f = 56/256`, not `8/256` and not eight extra full waves.
+- Add launch and wave switch overhead once: `4000 + 200*(waves-1)`. The gate checks order, not absolute error. In particular the sustained median L2 read roof need not be achieved uniformly by every kernel or launch.

@@ -1,0 +1,34 @@
+{
+  "schema": "rtx4090_modeling.v7.0",
+  "mode": "offline_reproduction",
+  "gpu_or_ncu_invoked": false,
+  "command": "./scripts/reproduce_v7_0.sh",
+  "vprof_sha256": "5c2f8ce48d98a5afcb303151a8ca9c564b0533cba1861ef7754b1eb401d6e104",
+  "reproduction_script_sha256": "c4c64a819279fe8aa7176c85945a1741b1846736e35bb45a9ed7a197d662cc46",
+  "hardware_sha256": "5bc2a48237c5eb0e9f6fa8541fbfd85c6218745eb49260a228185193ea1ff030",
+  "dse_engine_sha256": "28571bc78885d6eea0c367c57fedb5e4a69973378d7425059c8e95ec364f9a6b",
+  "dse_runner_sha256": "98d400687e96c8300d2db6b30ee8109bff5dc2fad58c4c5bff3dc0fa06da0f73",
+  "inputs_sha256": {
+    "vaai_manifest.json": "b3e7aad94723403e8940d2b56e07d209de1cdead6e151670ca1f1796804eb567",
+    "vaai_ground_truth_ncu.csv": "9085159a579c0709ee863e992b4861eb25b4d1df227163cf5a4486f215f3da4b",
+    "qwen14b_manifest_seq4096.json": "bd9676c03ccfdde78fe69781bf26e4186819707f5e04bca3e85462dbdf196d6a"
+  },
+  "cache_sha256": {
+    "vaai_workloads.sass": "e119dfc157c75b17e1f740feb2cda9bf7bc731eb48031f42bc9da35c8cea4870",
+    "vaai_workloads.res": "ad5f0e3f5a5c5f40db96cb6de8a37a26ce486e30560ea4b7b452e028902f0d6e",
+    "qwen14b_decode_v5.sass": "c6796b844996b5c4a292f229f5aacc40fd05481e2eb68bc36088b0e086ccc22b",
+    "qwen14b_decode_v5.res": "a3fb1bdedc2c2d5e939dc10a685655236782debfd502e75ffda8aa5cadb392ef"
+  },
+  "outputs_sha256": {
+    "vaai_fast_model.csv": "fd0a071cc869debf5be5087b9bf19bbb78c3c142d0495f3ca2fb72b96c405789",
+    "dse_sensitivity.csv": "ae1637a6635ec92b8bf07879fe01b48445e3354e79c4c501a30f5c7d0a573a69",
+    "dse_pareto.csv": "eb7d2c8567e54b03862dc4f9b369cd653f30719e14800b318b7c0e6b301f3682",
+    "versatility_tax.csv": "a078d7c095654ec9df13a161b4ce73cbc8c040f3b60cb88e8b8e884a7cf0d660"
+  },
+  "ordering_pass": {
+    "prefill_gemm": true,
+    "l2_residency": true,
+    "moe_routing": true,
+    "paged_kv": true
+  }
+}

@@ -1,0 +1,49 @@
+workload,scenario,versatility_tax_ratio,predicted_cycles,regime,counterfactual_speedup
+prefill_gemm_optimized,baseline,0.9852159852159852,155835.82,Compute-SIMT,1.0
+prefill_gemm_optimized,non_math_overhead_scale_0.5,0.9852159852159852,105580.799,L2-Bandwidth,1.4759863675591243
+prefill_gemm_optimized,2x_dram_bw,0.9852159852159852,155835.82,Compute-SIMT,1.0
+prefill_gemm_optimized,2x_l2_capacity,0.9852159852159852,155835.82,Compute-SIMT,1.0
+prefill_gemm_optimized,0.5x_dram_latency,0.9852159852159852,155835.82,Compute-SIMT,1.0
+prefill_gemm_optimized,ideal_balanced_cta,0.9852159852159852,155835.82,Compute-SIMT,1.0
+l2_residency_naive,baseline,0.42857142857142855,929023.056,DRAM-Bandwidth,1.0
+l2_residency_naive,non_math_overhead_scale_0.5,0.42857142857142855,928823.056,DRAM-Bandwidth,1.0002153262655444
+l2_residency_naive,2x_dram_bw,0.42857142857142855,467631.528,DRAM-Bandwidth,1.9866561606171258
+l2_residency_naive,2x_l2_capacity,0.42857142857142855,929023.056,DRAM-Bandwidth,1.0
+l2_residency_naive,0.5x_dram_latency,0.42857142857142855,929023.056,DRAM-Bandwidth,1.0
+l2_residency_naive,ideal_balanced_cta,0.42857142857142855,929023.056,DRAM-Bandwidth,1.0
+l2_residency_optimized,baseline,0.42857142857142855,225120.687,L2-Bandwidth,1.0
+l2_residency_optimized,non_math_overhead_scale_0.5,0.42857142857142855,224920.687,L2-Bandwidth,1.0008892023346878
+l2_residency_optimized,2x_dram_bw,0.42857142857142855,225120.687,L2-Bandwidth,1.0
+l2_residency_optimized,2x_l2_capacity,0.42857142857142855,225120.687,L2-Bandwidth,1.0
+l2_residency_optimized,0.5x_dram_latency,0.42857142857142855,225120.687,L2-Bandwidth,1.0
+l2_residency_optimized,ideal_balanced_cta,0.42857142857142855,225120.687,L2-Bandwidth,1.0
+moe_routing_naive,baseline,0.8181818181818182,616566.455,Wave-Tail-Skew,1.0
+moe_routing_naive,non_math_overhead_scale_0.5,0.8181818181818182,616566.455,Wave-Tail-Skew,1.0
+moe_routing_naive,2x_dram_bw,0.8181818181818182,470063.265,Wave-Tail-Skew,1.3116669625310966
+moe_routing_naive,2x_l2_capacity,0.8181818181818182,393060.092,Wave-Tail-Skew,1.5686315338266392
+moe_routing_naive,0.5x_dram_latency,0.8181818181818182,616566.455,Wave-Tail-Skew,1.0
+moe_routing_naive,ideal_balanced_cta,0.8181818181818182,389488.167,DRAM-Bandwidth,1.58301716775904
+moe_routing_optimized,baseline,0.8181818181818182,389488.167,DRAM-Bandwidth,1.0
+moe_routing_optimized,non_math_overhead_scale_0.5,0.8181818181818182,389488.167,DRAM-Bandwidth,1.0
+moe_routing_optimized,2x_dram_bw,0.8181818181818182,201964.083,DRAM-Bandwidth,1.9285021436212497
+moe_routing_optimized,2x_l2_capacity,0.8181818181818182,103400.021,L2-Bandwidth,3.76680936070603
+moe_routing_optimized,0.5x_dram_latency,0.8181818181818182,389488.167,DRAM-Bandwidth,1.0
+moe_routing_optimized,ideal_balanced_cta,0.8181818181818182,389488.167,DRAM-Bandwidth,1.0
+paged_kv_naive,baseline,0.8045791771734618,2331908.0,Latency-Exposed,1.0
+paged_kv_naive,non_math_overhead_scale_0.5,0.8045791771734618,2331736.691,Latency-Exposed,1.0000734684154782
+paged_kv_naive,2x_dram_bw,0.8045791771734618,2331908.0,Latency-Exposed,1.0
+paged_kv_naive,2x_l2_capacity,0.8045791771734618,2331908.0,Latency-Exposed,1.0
+paged_kv_naive,0.5x_dram_latency,0.8045791771734618,1703546.784,Latency-Exposed,1.3688546871161245
+paged_kv_naive,ideal_balanced_cta,0.8045791771734618,2331908.0,Latency-Exposed,1.0
+paged_kv_optimized,baseline,0.7735729854376598,757473.007,DRAM-Bandwidth,1.0
+paged_kv_optimized,non_math_overhead_scale_0.5,0.7735729854376598,757473.007,DRAM-Bandwidth,1.0
+paged_kv_optimized,2x_dram_bw,0.7735729854376598,388062.418,DRAM-Bandwidth,1.9519360078821133
+paged_kv_optimized,2x_l2_capacity,0.7735729854376598,757473.007,DRAM-Bandwidth,1.0
+paged_kv_optimized,0.5x_dram_latency,0.7735729854376598,757473.007,DRAM-Bandwidth,1.0
+paged_kv_optimized,ideal_balanced_cta,0.7735729854376598,757473.007,DRAM-Bandwidth,1.0
+qwen14b_decode_seq4096,baseline,0.6918447132863302,45136531.721,48-layer+LM-head aggregate,1.0
+qwen14b_decode_seq4096,non_math_overhead_scale_0.5,0.6918447132863302,44381181.121,48-layer+LM-head aggregate,1.0170196146411838
+qwen14b_decode_seq4096,2x_dram_bw,0.6918447132863302,34289280.149000004,48-layer+LM-head aggregate,1.3163452695671811
+qwen14b_decode_seq4096,2x_l2_capacity,0.6918447132863302,45136531.721,48-layer+LM-head aggregate,1.0
+qwen14b_decode_seq4096,0.5x_dram_latency,0.6918447132863302,38088206.873,48-layer+LM-head aggregate,1.1850526823565544
+qwen14b_decode_seq4096,ideal_balanced_cta,0.6918447132863302,45136531.721,48-layer+LM-head aggregate,1.0

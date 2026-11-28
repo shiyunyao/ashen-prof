@@ -1,0 +1,241 @@
+workload,knob,value,baseline_cycles,swept_cycles,speedup_vs_4090,baseline_regime,swept_regime,regime_transition,status
+prefill_gemm_optimized,sm_count,64,155835.82,307871.639,0.5061714047652177,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,sm_count,96,155835.82,238563.764,0.6532250220532235,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,sm_count,128,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,sm_count,160,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,sm_count,192,155835.82,126881.621,1.2281985268772695,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,l2_cache_mib,16,155835.82,155997.873,0.9989611845540998,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,l2_cache_mib,36,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,l2_cache_mib,72,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,l2_cache_mib,128,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,l2_cache_mib,192,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,dram_bw_gb_s,504,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,dram_bw_gb_s,756,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,dram_bw_gb_s,1008,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,dram_bw_gb_s,1512,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,dram_bw_gb_s,2016,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,dram_latency_cycles,300,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,dram_latency_cycles,450,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,dram_latency_cycles,613.6,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,dram_latency_cycles,800,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,tensor_throughput_scale,0.5,155835.82,164052.613,0.9499136719023182,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,tensor_throughput_scale,1.0,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,tensor_throughput_scale,2.0,155835.82,151727.423,1.0270774848657385,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,tensor_throughput_scale,4.0,155835.82,149673.225,1.0411736634925852,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,registers_per_sm,32768,155835.82,174955.628,0.8907162449212552,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,registers_per_sm,65536,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,registers_per_sm,98304,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,non_math_overhead_scale,0.25,155835.82,84227.823,1.850170340981032,Compute-SIMT,L2-Bandwidth,Compute-SIMT -> L2-Bandwidth,ok
+prefill_gemm_optimized,non_math_overhead_scale,0.5,155835.82,105580.799,1.4759863675591243,Compute-SIMT,L2-Bandwidth,Compute-SIMT -> L2-Bandwidth,ok
+prefill_gemm_optimized,non_math_overhead_scale,0.75,155835.82,130991.82,1.1896606978970137,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+prefill_gemm_optimized,non_math_overhead_scale,1.0,155835.82,155835.82,1.0,Compute-SIMT,Compute-SIMT,Compute-SIMT -> Compute-SIMT,ok
+l2_residency_naive,sm_count,64,929023.056,931463.056,0.9973804650820204,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,sm_count,96,929023.056,930143.056,0.998795884146234,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,sm_count,128,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,sm_count,160,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,sm_count,192,929023.056,928463.056,1.0006031473157506,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,l2_cache_mib,16,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,l2_cache_mib,36,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,l2_cache_mib,72,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,l2_cache_mib,128,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,l2_cache_mib,192,929023.056,225120.687,4.126777811405666,DRAM-Bandwidth,L2-Bandwidth,DRAM-Bandwidth -> L2-Bandwidth,ok
+l2_residency_naive,dram_bw_gb_s,504,929023.056,1851806.111,0.5016848418856956,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,dram_bw_gb_s,756,929023.056,1236617.407,0.751261506381173,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,dram_bw_gb_s,1008,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,dram_bw_gb_s,1512,929023.056,621428.704,1.4949793114159078,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,dram_bw_gb_s,2016,929023.056,467631.528,1.9866561606171258,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,dram_latency_cycles,300,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,dram_latency_cycles,450,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,dram_latency_cycles,613.6,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,dram_latency_cycles,800,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,tensor_throughput_scale,0.5,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,tensor_throughput_scale,1.0,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,tensor_throughput_scale,2.0,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,tensor_throughput_scale,4.0,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,registers_per_sm,32768,929023.056,929223.056,0.9997847664253393,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,registers_per_sm,65536,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,registers_per_sm,98304,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,non_math_overhead_scale,0.25,929023.056,928723.056,1.0003230241761114,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,non_math_overhead_scale,0.5,929023.056,928823.056,1.0002153262655444,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,non_math_overhead_scale,0.75,929023.056,928923.056,1.00010765154267,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_naive,non_math_overhead_scale,1.0,929023.056,929023.056,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_optimized,sm_count,64,225120.687,446441.374,0.5042558779509535,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,sm_count,96,225120.687,299200.916,0.7524064097450824,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,sm_count,128,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,sm_count,160,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,sm_count,192,225120.687,224560.687,1.0024937579568414,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,l2_cache_mib,16,225120.687,929023.056,0.242319806323515,L2-Bandwidth,DRAM-Bandwidth,L2-Bandwidth -> DRAM-Bandwidth,ok
+l2_residency_optimized,l2_cache_mib,36,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,l2_cache_mib,72,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,l2_cache_mib,128,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,l2_cache_mib,192,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,dram_bw_gb_s,504,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,dram_bw_gb_s,756,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,dram_bw_gb_s,1008,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,dram_bw_gb_s,1512,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,dram_bw_gb_s,2016,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,dram_latency_cycles,300,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,dram_latency_cycles,450,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,dram_latency_cycles,613.6,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,dram_latency_cycles,800,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,tensor_throughput_scale,0.5,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,tensor_throughput_scale,1.0,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,tensor_throughput_scale,2.0,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,tensor_throughput_scale,4.0,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,registers_per_sm,32768,225120.687,225320.687,0.9991123762195878,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,registers_per_sm,65536,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,registers_per_sm,98304,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,non_math_overhead_scale,0.25,225120.687,224820.687,1.0013343967763964,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,non_math_overhead_scale,0.5,225120.687,224920.687,1.0008892023346878,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,non_math_overhead_scale,0.75,225120.687,225020.687,1.0004444035849913,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+l2_residency_optimized,non_math_overhead_scale,1.0,225120.687,225120.687,1.0,L2-Bandwidth,L2-Bandwidth,L2-Bandwidth -> L2-Bandwidth,ok
+moe_routing_naive,sm_count,64,616566.455,624966.455,0.9865592786096016,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,sm_count,96,616566.455,620766.455,0.993234170490092,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,sm_count,128,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,sm_count,160,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,sm_count,192,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,l2_cache_mib,16,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,l2_cache_mib,36,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,l2_cache_mib,72,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,l2_cache_mib,128,616566.455,498135.742,1.2377478727475049,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,l2_cache_mib,192,616566.455,393060.092,1.5686315338266392,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,dram_bw_gb_s,504,616566.455,909572.835,0.6778637523843816,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,dram_bw_gb_s,756,616566.455,714235.249,0.8632540271055706,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,dram_bw_gb_s,1008,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,dram_bw_gb_s,1512,616566.455,518897.662,1.188223613541739,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,dram_bw_gb_s,2016,616566.455,470063.265,1.3116669625310966,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,dram_latency_cycles,300,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,dram_latency_cycles,450,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,dram_latency_cycles,613.6,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,dram_latency_cycles,800,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,tensor_throughput_scale,0.5,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,tensor_throughput_scale,1.0,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,tensor_throughput_scale,2.0,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,tensor_throughput_scale,4.0,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,registers_per_sm,32768,616566.455,,,Wave-Tail-Skew,Infeasible-CTA-residency,Wave-Tail-Skew -> Infeasible-CTA-residency,infeasible
+moe_routing_naive,registers_per_sm,65536,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,registers_per_sm,98304,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,non_math_overhead_scale,0.25,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,non_math_overhead_scale,0.5,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,non_math_overhead_scale,0.75,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_naive,non_math_overhead_scale,1.0,616566.455,616566.455,1.0,Wave-Tail-Skew,Wave-Tail-Skew,Wave-Tail-Skew -> Wave-Tail-Skew,ok
+moe_routing_optimized,sm_count,64,389488.167,400128.167,0.9734085203754226,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,sm_count,96,389488.167,394808.167,0.9865251014424937,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,sm_count,128,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,sm_count,160,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,sm_count,192,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,l2_cache_mib,16,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,l2_cache_mib,36,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,l2_cache_mib,72,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,l2_cache_mib,128,389488.167,237896.853,1.6372144569730815,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,l2_cache_mib,192,389488.167,103400.021,3.76680936070603,DRAM-Bandwidth,L2-Bandwidth,DRAM-Bandwidth -> L2-Bandwidth,ok
+moe_routing_optimized,dram_bw_gb_s,504,389488.167,764536.333,0.5094436329424256,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,dram_bw_gb_s,756,389488.167,514504.222,0.757016464288606,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,dram_bw_gb_s,1008,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,dram_bw_gb_s,1512,389488.167,264472.111,1.4727003370120944,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,dram_bw_gb_s,2016,389488.167,201964.083,1.9285021436212497,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,dram_latency_cycles,300,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,dram_latency_cycles,450,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,dram_latency_cycles,613.6,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,dram_latency_cycles,800,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,tensor_throughput_scale,0.5,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,tensor_throughput_scale,1.0,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,tensor_throughput_scale,2.0,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,tensor_throughput_scale,4.0,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,registers_per_sm,32768,389488.167,,,DRAM-Bandwidth,Infeasible-CTA-residency,DRAM-Bandwidth -> Infeasible-CTA-residency,infeasible
+moe_routing_optimized,registers_per_sm,65536,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,registers_per_sm,98304,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,non_math_overhead_scale,0.25,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,non_math_overhead_scale,0.5,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,non_math_overhead_scale,0.75,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+moe_routing_optimized,non_math_overhead_scale,1.0,389488.167,389488.167,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_naive,sm_count,64,2331908.0,2774732.353,0.840408264054288,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,sm_count,96,2331908.0,2389771.627,0.9757869637641321,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,sm_count,128,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,sm_count,160,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,sm_count,192,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,l2_cache_mib,16,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,l2_cache_mib,36,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,l2_cache_mib,72,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,l2_cache_mib,128,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,l2_cache_mib,192,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,dram_bw_gb_s,504,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,dram_bw_gb_s,756,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,dram_bw_gb_s,1008,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,dram_bw_gb_s,1512,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,dram_bw_gb_s,2016,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,dram_latency_cycles,300,2331908.0,1689585.568,1.3801656714908683,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,dram_latency_cycles,450,2331908.0,1996785.568,1.1678309565987408,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,dram_latency_cycles,613.6,2331908.0,2331838.368,1.0000298614179077,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,dram_latency_cycles,800,2331908.0,2713585.568,0.859345667038866,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,tensor_throughput_scale,0.5,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,tensor_throughput_scale,1.0,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,tensor_throughput_scale,2.0,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,tensor_throughput_scale,4.0,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,registers_per_sm,32768,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,registers_per_sm,65536,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,registers_per_sm,98304,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,non_math_overhead_scale,0.25,2331908.0,2331736.691,1.0000734684154782,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,non_math_overhead_scale,0.5,2331908.0,2331736.691,1.0000734684154782,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,non_math_overhead_scale,0.75,2331908.0,2331736.691,1.0000734684154782,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_naive,non_math_overhead_scale,1.0,2331908.0,2331908.0,1.0,Latency-Exposed,Latency-Exposed,Latency-Exposed -> Latency-Exposed,ok
+paged_kv_optimized,sm_count,64,757473.007,772124.835,0.9810240166669423,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,sm_count,96,757473.007,772124.835,0.9810240166669423,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,sm_count,128,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,sm_count,160,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,sm_count,192,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,l2_cache_mib,16,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,l2_cache_mib,36,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,l2_cache_mib,72,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,l2_cache_mib,128,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,l2_cache_mib,192,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,dram_bw_gb_s,504,757473.007,1496294.184,0.5062326747639087,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,dram_bw_gb_s,756,757473.007,1003746.732,0.7546455523603139,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,dram_bw_gb_s,1008,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,dram_bw_gb_s,1512,757473.007,511199.281,1.481756792611764,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,dram_bw_gb_s,2016,757473.007,388062.418,1.9519360078821133,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,dram_latency_cycles,300,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,dram_latency_cycles,450,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,dram_latency_cycles,613.6,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,dram_latency_cycles,800,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,tensor_throughput_scale,0.5,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,tensor_throughput_scale,1.0,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,tensor_throughput_scale,2.0,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,tensor_throughput_scale,4.0,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,registers_per_sm,32768,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,registers_per_sm,65536,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,registers_per_sm,98304,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,non_math_overhead_scale,0.25,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,non_math_overhead_scale,0.5,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,non_math_overhead_scale,0.75,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+paged_kv_optimized,non_math_overhead_scale,1.0,757473.007,757473.007,1.0,DRAM-Bandwidth,DRAM-Bandwidth,DRAM-Bandwidth -> DRAM-Bandwidth,ok
+qwen14b_decode_seq4096,sm_count,64,45136531.721,46895547.721,0.9624907675571874,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,sm_count,96,45136531.721,45789458.121,0.9857406829695468,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,sm_count,128,45136531.721,45136531.721,1.0,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,sm_count,160,45136531.721,44801768.521,1.0074720978892404,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,sm_count,192,45136531.721,44635568.521,1.0112234080711733,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,l2_cache_mib,16,45136531.721,45136531.721,1.0,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,l2_cache_mib,36,45136531.721,45136531.721,1.0,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,l2_cache_mib,72,45136531.721,45136531.721,1.0,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,l2_cache_mib,128,45136531.721,45136531.721,1.0,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,l2_cache_mib,192,45136531.721,45136531.721,1.0,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,dram_bw_gb_s,504,45136531.721,72561508.147,0.6220451155667737,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,dram_bw_gb_s,756,45136531.721,52371319.938,0.8618559122518789,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,dram_bw_gb_s,1008,45136531.721,45136531.721,1.0,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,dram_bw_gb_s,1512,45136531.721,37903024.76900001,1.190842472232351,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,dram_bw_gb_s,2016,45136531.721,34289280.149000004,1.3163452695671811,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,dram_latency_cycles,300,45136531.721,38051558.681,1.1861940295112716,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,dram_latency_cycles,450,45136531.721,40235366.153000005,1.1218123764392425,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,dram_latency_cycles,613.6,45136531.721,45135513.353,1.0000225624552452,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,dram_latency_cycles,800,45136531.721,50718566.153,0.8899410047365895,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,tensor_throughput_scale,0.5,45136531.721,45136531.721,1.0,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,tensor_throughput_scale,1.0,45136531.721,45136531.721,1.0,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,tensor_throughput_scale,2.0,45136531.721,45136531.721,1.0,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,tensor_throughput_scale,4.0,45136531.721,45136531.721,1.0,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,registers_per_sm,32768,45136531.721,45208731.721,0.9984029633822604,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,registers_per_sm,65536,45136531.721,45136531.721,1.0,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,registers_per_sm,98304,45136531.721,45136531.721,1.0,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,non_math_overhead_scale,0.25,45136531.721,44130775.196,1.022790366145464,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,non_math_overhead_scale,0.5,45136531.721,44381181.121,1.0170196146411838,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,non_math_overhead_scale,0.75,45136531.721,44758856.397,1.0084380020939345,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok
+qwen14b_decode_seq4096,non_math_overhead_scale,1.0,45136531.721,45136531.721,1.0,48-layer+LM-head aggregate,48-layer+LM-head aggregate,48-layer+LM-head aggregate -> 48-layer+LM-head aggregate,ok

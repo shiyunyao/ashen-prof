@@ -1,0 +1,220 @@
+{
+  "prefill_gemm": {
+    "naive": {
+      "kernel_key": "prefill_gemm_naive",
+      "grid_ctas": 4096,
+      "threads_per_cta": 256,
+      "active_threads": 1048576,
+      "semantic_compute_ops": 2147483648,
+      "logical_bytes": 272629760,
+      "serialized_memory_ops": 64,
+      "memory_instruction_bytes": 2,
+      "working_set_bytes": 8388608,
+      "total_access_bytes": 272629760,
+      "cta_work_skew": 1.0,
+      "warp_hmma_count": 0,
+      "regime_label": "SIMT prefill",
+      "cta_staged_load_rounds": 64
+    },
+    "optimized": {
+      "kernel_key": "prefill_gemm_optimized",
+      "grid_ctas": 512,
+      "threads_per_cta": 256,
+      "active_threads": 131072,
+      "semantic_compute_ops": 2147483648,
+      "logical_bytes": 104857600,
+      "serialized_memory_ops": 64,
+      "memory_instruction_bytes": 2,
+      "working_set_bytes": 8388608,
+      "total_access_bytes": 104857600,
+      "cta_work_skew": 1.0,
+      "warp_hmma_count": 524288,
+      "regime_label": "Tensor Core prefill",
+      "cta_staged_load_rounds": 64,
+      "staged_loads_per_lane": [
+        4,
+        2
+      ]
+    }
+  },
+  "l2_residency": {
+    "naive": {
+      "kernel_key": "l2_residency_naive",
+      "grid_ctas": 512,
+      "threads_per_cta": 256,
+      "active_threads": 131072,
+      "semantic_compute_ops": 167772160,
+      "logical_bytes": 335560704,
+      "serialized_memory_ops": 160,
+      "memory_instruction_bytes": 16,
+      "working_set_bytes": 167788544,
+      "total_access_bytes": 335560704,
+      "cta_work_skew": 1.0,
+      "warp_hmma_count": 0,
+      "regime_label": "Beyond-L2 sweeps",
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 16,
+          "lane_stride_bytes": 16,
+          "weight": 1
+        }
+      ]
+    },
+    "optimized": {
+      "kernel_key": "l2_residency_optimized",
+      "grid_ctas": 512,
+      "threads_per_cta": 256,
+      "active_threads": 131072,
+      "semantic_compute_ops": 167772160,
+      "logical_bytes": 335560704,
+      "serialized_memory_ops": 160,
+      "memory_instruction_bytes": 16,
+      "working_set_bytes": 33570816,
+      "total_access_bytes": 335560704,
+      "cta_work_skew": 1.0,
+      "warp_hmma_count": 0,
+      "regime_label": "L2-resident sweeps",
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 16,
+          "lane_stride_bytes": 16,
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "moe_routing": {
+    "naive": {
+      "kernel_key": "moe_routing_naive",
+      "grid_ctas": 256,
+      "threads_per_cta": 1024,
+      "active_threads": 262144,
+      "semantic_compute_ops": 134217728,
+      "logical_bytes": 136382464,
+      "serialized_memory_ops": 256,
+      "memory_instruction_bytes": 2,
+      "working_set_bytes": 136382464,
+      "total_access_bytes": 136382464,
+      "cta_work_skew": 8.0,
+      "warp_hmma_count": 0,
+      "regime_label": "Skewed experts",
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 2,
+          "lane_stride_bytes": 2,
+          "weight": 1
+        }
+      ],
+      "cta_staged_load_rounds": 2,
+      "hot_cta_count": 8
+    },
+    "optimized": {
+      "kernel_key": "moe_routing_optimized",
+      "grid_ctas": 256,
+      "threads_per_cta": 1024,
+      "active_threads": 262144,
+      "semantic_compute_ops": 134217728,
+      "logical_bytes": 136382464,
+      "serialized_memory_ops": 256,
+      "memory_instruction_bytes": 2,
+      "working_set_bytes": 136382464,
+      "total_access_bytes": 136382464,
+      "cta_work_skew": 1.0,
+      "warp_hmma_count": 0,
+      "regime_label": "Balanced experts",
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 2,
+          "lane_stride_bytes": 2,
+          "weight": 1
+        }
+      ],
+      "cta_staged_load_rounds": 2
+    }
+  },
+  "paged_kv": {
+    "naive": {
+      "kernel_key": "paged_kv_naive",
+      "grid_ctas": 128,
+      "threads_per_cta": 256,
+      "active_threads": 32768,
+      "semantic_compute_ops": 268435456,
+      "logical_bytes": 270630912,
+      "serialized_memory_ops": 4096,
+      "memory_instruction_bytes": 2,
+      "working_set_bytes": 270630912,
+      "total_access_bytes": 270630912,
+      "cta_work_skew": 1.0,
+      "warp_hmma_count": 0,
+      "regime_label": "Fragmented KV",
+      "cta_staged_load_rounds": 256,
+      "sector_fill_fraction": 1.0,
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 2,
+          "lane_stride_bytes": 512,
+          "weight": 32768
+        },
+        {
+          "bytes_per_lane": 4,
+          "lanes": 32,
+          "lane_stride_bytes": 4,
+          "weight": 128
+        },
+        {
+          "bytes_per_lane": 2,
+          "lane_stride_bytes": 2,
+          "weight": 4
+        },
+        {
+          "bytes_per_lane": 4,
+          "lane_stride_bytes": 4,
+          "weight": 4
+        }
+      ]
+    },
+    "optimized": {
+      "kernel_key": "paged_kv_optimized",
+      "grid_ctas": 128,
+      "threads_per_cta": 256,
+      "active_threads": 32768,
+      "semantic_compute_ops": 268435456,
+      "logical_bytes": 268664832,
+      "serialized_memory_ops": 512,
+      "memory_instruction_bytes": 16,
+      "working_set_bytes": 268664832,
+      "total_access_bytes": 268664832,
+      "cta_work_skew": 1.0,
+      "warp_hmma_count": 0,
+      "regime_label": "Block-paged KV",
+      "cta_staged_load_rounds": 256,
+      "sector_fill_fraction": 1.0,
+      "global_access_patterns": [
+        {
+          "bytes_per_lane": 16,
+          "lane_address_mode": "grouped_2d_words",
+          "group_width": 16,
+          "row_stride_words": 4,
+          "column_stride_words": 128,
+          "weight": 4096
+        },
+        {
+          "bytes_per_lane": 4,
+          "lanes": 2,
+          "lane_stride_bytes": 4,
+          "weight": 128
+        },
+        {
+          "bytes_per_lane": 2,
+          "lane_stride_bytes": 2,
+          "weight": 4
+        },
+        {
+          "bytes_per_lane": 4,
+          "lane_stride_bytes": 4,
+          "weight": 4
+        }
+      ]
+    }
+  }
+}

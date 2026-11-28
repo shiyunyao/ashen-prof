@@ -1,0 +1,5 @@
+{"case":"latency","trial":0,"event_ms":0.0593920015,"warp_mmas":4096,"chain_cycles":135300}
+{"case":"latency","trial":1,"event_ms":0.0606079996,"warp_mmas":4096,"chain_cycles":135039}
+{"case":"latency","trial":2,"event_ms":0.0588160008,"warp_mmas":4096,"chain_cycles":135039}
+{"case":"latency","trial":3,"event_ms":0.0584320016,"warp_mmas":4096,"chain_cycles":135420}
+{"case":"latency","trial":4,"event_ms":0.0583680011,"warp_mmas":4096,"chain_cycles":135300}

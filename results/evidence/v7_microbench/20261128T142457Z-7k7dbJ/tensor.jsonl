@@ -1,0 +1,5 @@
+{"case":"tensor","trial":0,"event_ms":4.98176003,"warp_mmas":201326592,"chain_cycles":0}
+{"case":"tensor","trial":1,"event_ms":4.98243189,"warp_mmas":201326592,"chain_cycles":0}
+{"case":"tensor","trial":2,"event_ms":4.9807682,"warp_mmas":201326592,"chain_cycles":0}
+{"case":"tensor","trial":3,"event_ms":4.98153591,"warp_mmas":201326592,"chain_cycles":0}
+{"case":"tensor","trial":4,"event_ms":4.97974396,"warp_mmas":201326592,"chain_cycles":0}

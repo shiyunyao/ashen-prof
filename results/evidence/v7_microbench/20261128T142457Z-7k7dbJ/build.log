@@ -1,0 +1,26 @@
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__43567895_14_v7_hw_bench_cu_main12stream_sweepILb0EEEvP6float4iPf' for 'sm_89'
+ptxas info    : Function properties for _ZN43_GLOBAL__N__43567895_14_v7_hw_bench_cu_main12stream_sweepILb0EEEvP6float4iPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers, 376 bytes cmem[0]
+ptxas info    : Compile time = 6.594 ms
+ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__43567895_14_v7_hw_bench_cu_main12stream_sweepILb1EEEvP6float4iPf' for 'sm_89'
+ptxas info    : Function properties for _ZN43_GLOBAL__N__43567895_14_v7_hw_bench_cu_main12stream_sweepILb1EEEvP6float4iPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 40 registers, used 0 barriers, 376 bytes cmem[0]
+ptxas info    : Compile time = 6.035 ms
+ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__43567895_14_v7_hw_bench_cu_main10initializeEP6float4i' for 'sm_89'
+ptxas info    : Function properties for _ZN43_GLOBAL__N__43567895_14_v7_hw_bench_cu_main10initializeEP6float4i
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 18 registers, used 0 barriers, 364 bytes cmem[0]
+ptxas info    : Compile time = 1.719 ms
+ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__43567895_14_v7_hw_bench_cu_main12hmma_latencyEP6float4Pyj' for 'sm_89'
+ptxas info    : Function properties for _ZN43_GLOBAL__N__43567895_14_v7_hw_bench_cu_main12hmma_latencyEP6float4Pyj
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 18 registers, used 0 barriers, 372 bytes cmem[0]
+ptxas info    : Compile time = 3.326 ms
+ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__43567895_14_v7_hw_bench_cu_main15hmma_throughputEP6float4Pjj' for 'sm_89'
+ptxas info    : Function properties for _ZN43_GLOBAL__N__43567895_14_v7_hw_bench_cu_main15hmma_throughputEP6float4Pjj
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 29 registers, used 0 barriers, 372 bytes cmem[0]
+ptxas info    : Compile time = 3.925 ms

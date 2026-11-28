@@ -1,0 +1,572 @@
+{
+  "device": {
+    "name": "NVIDIA GeForce RTX 4090",
+    "compute_capability": "8.9",
+    "sm_count": 128,
+    "global_memory_bytes": 25336807424,
+    "global_memory_mib": 24564,
+    "l2_cache_bytes": 75497472,
+    "l2_cache_mib": 72,
+    "memory_bus_width_bits": 384,
+    "theoretical_memory_bandwidth_gb_per_s": 1008,
+    "driver_version": "615.71.09",
+    "cuda_toolkit": "13.4.59",
+    "selected_physical_gpu": 0,
+    "selection_basis": "GPU 0 used 1 MiB at audit time; GPU 6 was excluded because it used 15310 MiB"
+  },
+  "hardware_specification": {
+    "sm_count": 128,
+    "l2_cache_mib": 72,
+    "memory_bus_width_bits": 384,
+    "theoretical_memory_bandwidth_gb_per_s": 1008
+  },
+  "measured_pointer_chase": {
+    "method": "single-thread dependent pointer chase measured with device clock64 and CUDA events",
+    "source_log": "results/evidence/latency_bench.log",
+    "l1": {
+      "working_set_bytes": 32768,
+      "iterations": 100000,
+      "clock_cycles": 4059503,
+      "cycles_per_access": 40.595,
+      "event_ms": 1.606496,
+      "measurement_revision": "cache-line-granular Fisher-Yates pointer chain"
+    },
+    "l2": {
+      "working_set_bytes": 8388608,
+      "iterations": 200000,
+      "clock_cycles": 59124496,
+      "cycles_per_access": 295.622,
+      "event_ms": 23.326719,
+      "measurement_revision": "cache-line-granular Fisher-Yates pointer chain"
+    },
+    "dram": {
+      "working_set_bytes": 268435456,
+      "iterations": 2097152,
+      "clock_cycles": 1286884202,
+      "cycles_per_access": 613.634,
+      "event_ms": 483.11261,
+      "measurement_revision": "256 MiB cache-line-granular Fisher-Yates pointer chain; one full ring pass without warmup"
+    },
+    "shared_memory": {
+      "working_set_bytes": 32768,
+      "iterations": 100000,
+      "clock_cycles": 3000140,
+      "cycles_per_access": 30.001,
+      "event_ms": 1.139424,
+      "measurement_revision": "cache-line-granular Fisher-Yates pointer chain"
+    }
+  },
+  "observed_idle_state": {
+    "source": "nvidia-smi --id=0 --query-gpu",
+    "graphics_clock_mhz": 210,
+    "memory_clock_mhz": 405,
+    "maximum_graphics_clock_mhz": 3120,
+    "maximum_memory_clock_mhz": 10501,
+    "power_draw_w": 24.3,
+    "temperature_c": 35
+  },
+  "collection_notes": {
+    "frequency_lock": false,
+    "frequency_lock_reason": "sudo -n true failed because a password is required",
+    "ncu_available": true,
+    "ncu_version": "2026.3.0.0",
+    "clock64_event_fallback_used": true,
+    "pointer_chase_revision": "Fisher-Yates permutation over 128B cache-line nodes; dependent load uses node index times 32 words; DRAM uses one full 256 MiB ring pass without warmup",
+    "dram_measurement_interpretation": "Measured 613.634 GPU clock cycles/access with a randomized 256 MiB dependent chain covering all cache-line nodes; the observed value is retained without substitution.",
+    "cuda_12_gate": false,
+    "cuda_12_gate_reason": "CUDA 13.4 was available; no CUDA 12.x toolkit was found in standard roots"
+  },
+  "v7_microbench": {
+    "evidence_directory": "results/evidence/v7_microbench/20261128T142457Z-7k7dbJ",
+    "method": "Median of five unprofiled event samples; 32 full sweeps/sample for memory. Read counts payload once, RMW twice; neither counts checksum stores. Physical traffic and GPC cycles come from one separately profiled warm sweep. HMMA counts warp instructions; clock64 chain includes amortized loop and store issue.",
+    "hmma_fp16_fp32": {
+      "sustained_dense_tflops": 165.53804604251062,
+      "device_warp_hmma_per_gpc_cycle": 15.951722344531658,
+      "tensor_counters": {
+        "gpc__cycles_elapsed.max": 12620994.0,
+        "gpu__time_duration.sum": 4978944.0,
+        "sm__inst_executed_pipe_tensor.sum": 201326592.0
+      },
+      "dependent_cycles_per_hmma": 33.0322265625,
+      "dependent_chain_length_warp_hmma": 4096,
+      "latency_counters": {
+        "gpc__cycles_elapsed.max": 138899.0,
+        "gpu__time_duration.sum": 54848.0,
+        "sm__inst_executed_pipe_tensor.sum": 4096.0
+      }
+    },
+    "streaming_bandwidth": {
+      "read": [
+        {
+          "working_set_mib": 16,
+          "effective_gb_per_s": 3109.77134462841,
+          "effective_bytes_per_gpc_cycle": 1223.5425904317385,
+          "l2_traffic_gb_per_s": 3032.215909090909,
+          "l2_traffic_bytes_per_gpc_cycle": 1245.4375729288215,
+          "dram_traffic_gb_per_s": 0.0,
+          "dram_traffic_bytes_per_gpc_cycle": 0.0,
+          "dram_bytes_per_payload_byte": 0.0,
+          "counters": {
+            "gpc__cycles_elapsed.max": 13712.0,
+            "gpu__time_duration.sum": 5632.0,
+            "dram__bytes.sum": 0.0,
+            "lts__t_bytes.sum": 17077440.0,
+            "lts__t_sector_hit_rate.pct": 100.01
+          }
+        },
+        {
+          "working_set_mib": 32,
+          "effective_gb_per_s": 3827.356047571299,
+          "effective_bytes_per_gpc_cycle": 1533.0758897975968,
+          "l2_traffic_gb_per_s": 3778.3571428571427,
+          "l2_traffic_bytes_per_gpc_cycle": 1546.7665737652487,
+          "dram_traffic_gb_per_s": 26.585714285714285,
+          "dram_traffic_bytes_per_gpc_cycle": 10.883538173344908,
+          "dram_bytes_per_payload_byte": 0.007099151611328125,
+          "counters": {
+            "gpc__cycles_elapsed.max": 21887.0,
+            "gpu__time_duration.sum": 8960.0,
+            "dram__bytes.sum": 238208.0,
+            "lts__t_bytes.sum": 33854080.0,
+            "lts__t_sector_hit_rate.pct": 100.05
+          }
+        },
+        {
+          "working_set_mib": 48,
+          "effective_gb_per_s": 3993.9414059337055,
+          "effective_bytes_per_gpc_cycle": 1597.2723176033767,
+          "l2_traffic_gb_per_s": 3918.3440594059407,
+          "l2_traffic_bytes_per_gpc_cycle": 1607.5767827107993,
+          "dram_traffic_gb_per_s": 41.07920792079208,
+          "dram_traffic_bytes_per_gpc_cycle": 16.853543207134017,
+          "dram_bytes_per_payload_byte": 0.01055145263671875,
+          "counters": {
+            "gpc__cycles_elapsed.max": 31511.0,
+            "gpu__time_duration.sum": 12928.0,
+            "dram__bytes.sum": 531072.0,
+            "lts__t_bytes.sum": 50656352.0,
+            "lts__t_sector_hit_rate.pct": 100.0
+          }
+        },
+        {
+          "working_set_mib": 64,
+          "effective_gb_per_s": 4048.8004123173628,
+          "effective_bytes_per_gpc_cycle": 1589.956027293404,
+          "l2_traffic_gb_per_s": 3881.2136279926335,
+          "l2_traffic_bytes_per_gpc_cycle": 1597.800606520091,
+          "dram_traffic_gb_per_s": 644.0883977900553,
+          "dram_traffic_bytes_per_gpc_cycle": 265.1554207733131,
+          "dram_bytes_per_payload_byte": 0.16676902770996094,
+          "counters": {
+            "gpc__cycles_elapsed.max": 42208.0,
+            "gpu__time_duration.sum": 17376.0,
+            "dram__bytes.sum": 11191680.0,
+            "lts__t_bytes.sum": 67439968.0,
+            "lts__t_sector_hit_rate.pct": 98.59
+          }
+        },
+        {
+          "working_set_mib": 68,
+          "effective_gb_per_s": 4072.604957318911,
+          "effective_bytes_per_gpc_cycle": 1088.1494345842173,
+          "l2_traffic_gb_per_s": 2698.509638554217,
+          "l2_traffic_bytes_per_gpc_cycle": 1093.7844857844857,
+          "dram_traffic_gb_per_s": 888.0963855421687,
+          "dram_traffic_bytes_per_gpc_cycle": 359.9713095365269,
+          "dram_bytes_per_payload_byte": 0.330810546875,
+          "counters": {
+            "gpc__cycles_elapsed.max": 65527.0,
+            "gpu__time_duration.sum": 26560.0,
+            "dram__bytes.sum": 23587840.0,
+            "lts__t_bytes.sum": 71672416.0,
+            "lts__t_sector_hit_rate.pct": 79.12
+          }
+        },
+        {
+          "working_set_mib": 70,
+          "effective_gb_per_s": 3905.51876180952,
+          "effective_bytes_per_gpc_cycle": 901.934358142564,
+          "l2_traffic_gb_per_s": 2249.3424390243904,
+          "l2_traffic_bytes_per_gpc_cycle": 906.5805532003785,
+          "dram_traffic_gb_per_s": 879.84,
+          "dram_traffic_bytes_per_gpc_cycle": 354.6128949017584,
+          "dram_bytes_per_payload_byte": 0.39316929408482143,
+          "counters": {
+            "gpc__cycles_elapsed.max": 81381.0,
+            "gpu__time_duration.sum": 32800.0,
+            "dram__bytes.sum": 28858752.0,
+            "lts__t_bytes.sum": 73778432.0,
+            "lts__t_sector_hit_rate.pct": 72.29
+          }
+        },
+        {
+          "working_set_mib": 72,
+          "effective_gb_per_s": 3662.081401288286,
+          "effective_bytes_per_gpc_cycle": 691.6791600626655,
+          "l2_traffic_gb_per_s": 1738.049120234604,
+          "l2_traffic_bytes_per_gpc_cycle": 695.0221986056014,
+          "dram_traffic_gb_per_s": 855.6891495601174,
+          "dram_traffic_bytes_per_gpc_cycle": 342.17845003710454,
+          "dram_bytes_per_payload_byte": 0.4947068956163194,
+          "counters": {
+            "gpc__cycles_elapsed.max": 109151.0,
+            "gpu__time_duration.sum": 43648.0,
+            "dram__bytes.sum": 37349120.0,
+            "lts__t_bytes.sum": 75862368.0,
+            "lts__t_sector_hit_rate.pct": 57.18
+          }
+        },
+        {
+          "working_set_mib": 74,
+          "effective_gb_per_s": 2263.3556496410565,
+          "effective_bytes_per_gpc_cycle": 536.1669971876922,
+          "l2_traffic_gb_per_s": 1353.2690383546415,
+          "l2_traffic_bytes_per_gpc_cycle": 538.3115926506865,
+          "dram_traffic_gb_per_s": 901.5030572540301,
+          "dram_traffic_bytes_per_gpc_cycle": 358.6053717152314,
+          "dram_bytes_per_payload_byte": 0.6688314901815878,
+          "counters": {
+            "gpc__cycles_elapsed.max": 144721.0,
+            "gpu__time_duration.sum": 57568.0,
+            "dram__bytes.sum": 51897728.0,
+            "lts__t_bytes.sum": 77904992.0,
+            "lts__t_sector_hit_rate.pct": 36.47
+          }
+        },
+        {
+          "working_set_mib": 76,
+          "effective_gb_per_s": 1427.963295076172,
+          "effective_bytes_per_gpc_cycle": 396.5455477321922,
+          "l2_traffic_gb_per_s": 1005.1603053435115,
+          "l2_traffic_bytes_per_gpc_cycle": 398.37289080188094,
+          "dram_traffic_gb_per_s": 911.051828043391,
+          "dram_traffic_bytes_per_gpc_cycle": 361.07509267782945,
+          "dram_bytes_per_payload_byte": 0.9105513723273027,
+          "counters": {
+            "gpc__cycles_elapsed.max": 200965.0,
+            "gpu__time_duration.sum": 79648.0,
+            "dram__bytes.sum": 72563456.0,
+            "lts__t_bytes.sum": 80059008.0,
+            "lts__t_sector_hit_rate.pct": 12.79
+          }
+        },
+        {
+          "working_set_mib": 80,
+          "effective_gb_per_s": 980.6191241172484,
+          "effective_bytes_per_gpc_cycle": 362.9326710912285,
+          "l2_traffic_gb_per_s": 920.193006993007,
+          "l2_traffic_bytes_per_gpc_cycle": 364.3603450812083,
+          "dram_traffic_gb_per_s": 921.0433566433567,
+          "dram_traffic_bytes_per_gpc_cycle": 364.6970501959902,
+          "dram_bytes_per_payload_byte": 1.0048614501953126,
+          "counters": {
+            "gpc__cycles_elapsed.max": 231134.0,
+            "gpu__time_duration.sum": 91520.0,
+            "dram__bytes.sum": 84293888.0,
+            "lts__t_bytes.sum": 84216064.0,
+            "lts__t_sector_hit_rate.pct": 3.56
+          }
+        },
+        {
+          "working_set_mib": 96,
+          "effective_gb_per_s": 933.7535080353741,
+          "effective_bytes_per_gpc_cycle": 356.5056647341524,
+          "l2_traffic_gb_per_s": 904.0529782359679,
+          "l2_traffic_bytes_per_gpc_cycle": 357.7777950920984,
+          "dram_traffic_gb_per_s": 926.7021764032073,
+          "dram_traffic_bytes_per_gpc_cycle": 366.74118592865165,
+          "dram_bytes_per_payload_byte": 1.0287106831868489,
+          "counters": {
+            "gpc__cycles_elapsed.max": 282361.0,
+            "gpu__time_duration.sum": 111744.0,
+            "dram__bytes.sum": 103553408.0,
+            "lts__t_bytes.sum": 101022496.0,
+            "lts__t_sector_hit_rate.pct": 0.38
+          }
+        },
+        {
+          "working_set_mib": 160,
+          "effective_gb_per_s": 942.3655482646099,
+          "effective_bytes_per_gpc_cycle": 363.63986310306933,
+          "l2_traffic_gb_per_s": 922.0177224074399,
+          "l2_traffic_bytes_per_gpc_cycle": 364.4512916992689,
+          "dram_traffic_gb_per_s": 936.0294788559396,
+          "dram_traffic_bytes_per_gpc_cycle": 369.98979992153784,
+          "dram_bytes_per_payload_byte": 1.017462158203125,
+          "counters": {
+            "gpc__cycles_elapsed.max": 461369.0,
+            "gpu__time_duration.sum": 182368.0,
+            "dram__bytes.sum": 170701824.0,
+            "lts__t_bytes.sum": 168146528.0,
+            "lts__t_sector_hit_rate.pct": 0.21
+          }
+        },
+        {
+          "working_set_mib": 256,
+          "effective_gb_per_s": 947.1128275863508,
+          "effective_bytes_per_gpc_cycle": 368.3075812769694,
+          "l2_traffic_gb_per_s": 934.0001111728739,
+          "l2_traffic_bytes_per_gpc_cycle": 368.8661933084992,
+          "dram_traffic_gb_per_s": 942.820233463035,
+          "dram_traffic_bytes_per_gpc_cycle": 372.3495386472933,
+          "dram_bytes_per_payload_byte": 1.010974407196045,
+          "counters": {
+            "gpc__cycles_elapsed.max": 728835.0,
+            "gpu__time_duration.sum": 287840.0,
+            "dram__bytes.sum": 271381376.0,
+            "lts__t_bytes.sum": 268842592.0,
+            "lts__t_sector_hit_rate.pct": 0.14
+          }
+        }
+      ],
+      "rmw": [
+        {
+          "working_set_mib": 16,
+          "effective_gb_per_s": 3206.6545568293027,
+          "effective_bytes_per_gpc_cycle": 1281.4860983806905,
+          "l2_traffic_gb_per_s": 3173.768768768769,
+          "l2_traffic_bytes_per_gpc_cycle": 1291.6162542010388,
+          "dram_traffic_gb_per_s": 0.0,
+          "dram_traffic_bytes_per_gpc_cycle": 0.0,
+          "dram_bytes_per_payload_byte": 0.0,
+          "counters": {
+            "gpc__cycles_elapsed.max": 26184.0,
+            "gpu__time_duration.sum": 10656.0,
+            "dram__bytes.sum": 0.0,
+            "lts__t_bytes.sum": 33819680.0,
+            "lts__t_sector_hit_rate.pct": 99.99
+          }
+        },
+        {
+          "working_set_mib": 32,
+          "effective_gb_per_s": 3483.0987156833125,
+          "effective_bytes_per_gpc_cycle": 1379.1381833127825,
+          "l2_traffic_gb_per_s": 3398.6048387096776,
+          "l2_traffic_bytes_per_gpc_cycle": 1385.7032470201398,
+          "dram_traffic_gb_per_s": 338.4709677419355,
+          "dram_traffic_bytes_per_gpc_cycle": 138.00378133990958,
+          "dram_bytes_per_payload_byte": 0.10006523132324219,
+          "counters": {
+            "gpc__cycles_elapsed.max": 48660.0,
+            "gpu__time_duration.sum": 19840.0,
+            "dram__bytes.sum": 6715264.0,
+            "lts__t_bytes.sum": 67428320.0,
+            "lts__t_sector_hit_rate.pct": 100.0
+          }
+        },
+        {
+          "working_set_mib": 48,
+          "effective_gb_per_s": 3430.5727781471505,
+          "effective_bytes_per_gpc_cycle": 1366.7793075356415,
+          "l2_traffic_gb_per_s": 3360.8061767838126,
+          "l2_traffic_bytes_per_gpc_cycle": 1371.154161575017,
+          "dram_traffic_gb_per_s": 913.9637912673056,
+          "dram_traffic_bytes_per_gpc_cycle": 372.8823353699932,
+          "dram_bytes_per_payload_byte": 0.27281824747721356,
+          "counters": {
+            "gpc__cycles_elapsed.max": 73650.0,
+            "gpu__time_duration.sum": 30048.0,
+            "dram__bytes.sum": 27462784.0,
+            "lts__t_bytes.sum": 100985504.0,
+            "lts__t_sector_hit_rate.pct": 100.01
+          }
+        },
+        {
+          "working_set_mib": 64,
+          "effective_gb_per_s": 1872.457093224491,
+          "effective_bytes_per_gpc_cycle": 770.7416863346368,
+          "l2_traffic_gb_per_s": 1933.1425287356321,
+          "l2_traffic_bytes_per_gpc_cycle": 772.6309140294359,
+          "dram_traffic_gb_per_s": 888.9820689655172,
+          "dram_traffic_bytes_per_gpc_cycle": 355.3049080917188,
+          "dram_bytes_per_payload_byte": 0.46099090576171875,
+          "counters": {
+            "gpc__cycles_elapsed.max": 174141.0,
+            "gpu__time_duration.sum": 69600.0,
+            "dram__bytes.sum": 61873152.0,
+            "lts__t_bytes.sum": 134546720.0,
+            "lts__t_sector_hit_rate.pct": 99.43
+          }
+        },
+        {
+          "working_set_mib": 68,
+          "effective_gb_per_s": 1863.4774253758637,
+          "effective_bytes_per_gpc_cycle": 615.3402602782285,
+          "l2_traffic_gb_per_s": 1552.171299513551,
+          "l2_traffic_bytes_per_gpc_cycle": 616.8178397597432,
+          "dram_traffic_gb_per_s": 852.907574704656,
+          "dram_traffic_bytes_per_gpc_cycle": 338.9372087403776,
+          "dram_bytes_per_payload_byte": 0.5508126651539522,
+          "counters": {
+            "gpc__cycles_elapsed.max": 231752.0,
+            "gpu__time_duration.sum": 92096.0,
+            "dram__bytes.sum": 78549376.0,
+            "lts__t_bytes.sum": 142948768.0,
+            "lts__t_sector_hit_rate.pct": 90.85
+          }
+        },
+        {
+          "working_set_mib": 70,
+          "effective_gb_per_s": 1843.9048755979766,
+          "effective_bytes_per_gpc_cycle": 580.4255117250977,
+          "l2_traffic_gb_per_s": 1464.4317096466093,
+          "l2_traffic_bytes_per_gpc_cycle": 581.9766802810386,
+          "dram_traffic_gb_per_s": 859.0474371219357,
+          "dram_traffic_bytes_per_gpc_cycle": 341.3922085727051,
+          "dram_bytes_per_payload_byte": 0.5881757463727678,
+          "counters": {
+            "gpc__cycles_elapsed.max": 252919.0,
+            "gpu__time_duration.sum": 100512.0,
+            "dram__bytes.sum": 86344576.0,
+            "lts__t_bytes.sum": 147192960.0,
+            "lts__t_sector_hit_rate.pct": 88.23
+          }
+        },
+        {
+          "working_set_mib": 72,
+          "effective_gb_per_s": 1451.6929580429476,
+          "effective_bytes_per_gpc_cycle": 537.8308803624603,
+          "l2_traffic_gb_per_s": 1358.1636050516647,
+          "l2_traffic_bytes_per_gpc_cycle": 539.3411315485773,
+          "dram_traffic_gb_per_s": 873.9873708381172,
+          "dram_traffic_bytes_per_gpc_cycle": 347.06962827874105,
+          "dram_bytes_per_payload_byte": 0.6453136867947049,
+          "counters": {
+            "gpc__cycles_elapsed.max": 280748.0,
+            "gpu__time_duration.sum": 111488.0,
+            "dram__bytes.sum": 97439104.0,
+            "lts__t_bytes.sum": 151418944.0,
+            "lts__t_sector_hit_rate.pct": 80.9
+          }
+        },
+        {
+          "working_set_mib": 74,
+          "effective_gb_per_s": 1290.1795890637966,
+          "effective_bytes_per_gpc_cycle": 464.5438892680532,
+          "l2_traffic_gb_per_s": 1176.0292765545607,
+          "l2_traffic_bytes_per_gpc_cycle": 465.5846354634386,
+          "dram_traffic_gb_per_s": 887.1628357125575,
+          "dram_traffic_bytes_per_gpc_cycle": 351.2237269058994,
+          "dram_bytes_per_payload_byte": 0.756061450855152,
+          "counters": {
+            "gpc__cycles_elapsed.max": 334068.0,
+            "gpu__time_duration.sum": 132256.0,
+            "dram__bytes.sum": 117332608.0,
+            "lts__t_bytes.sum": 155536928.0,
+            "lts__t_sector_hit_rate.pct": 70.9
+          }
+        },
+        {
+          "working_set_mib": 76,
+          "effective_gb_per_s": 1109.349346585315,
+          "effective_bytes_per_gpc_cycle": 409.025018798102,
+          "l2_traffic_gb_per_s": 1035.683817427386,
+          "l2_traffic_bytes_per_gpc_cycle": 409.9497057744176,
+          "dram_traffic_gb_per_s": 896.6954356846474,
+          "dram_traffic_bytes_per_gpc_cycle": 354.9346082680853,
+          "dram_bytes_per_payload_byte": 0.8677576968544408,
+          "counters": {
+            "gpc__cycles_elapsed.max": 389667.0,
+            "gpu__time_duration.sum": 154240.0,
+            "dram__bytes.sum": 138306304.0,
+            "lts__t_bytes.sum": 159743872.0,
+            "lts__t_sector_hit_rate.pct": 58.72
+          }
+        },
+        {
+          "working_set_mib": 80,
+          "effective_gb_per_s": 936.1502158644656,
+          "effective_bytes_per_gpc_cycle": 379.9644431963075,
+          "l2_traffic_gb_per_s": 963.0897764748993,
+          "l2_traffic_bytes_per_gpc_cycle": 380.9547069734366,
+          "dram_traffic_gb_per_s": 898.5247343349212,
+          "dram_traffic_bytes_per_gpc_cycle": 355.4156998009272,
+          "dram_bytes_per_payload_byte": 0.9353919982910156,
+          "counters": {
+            "gpc__cycles_elapsed.max": 441547.0,
+            "gpu__time_duration.sum": 174656.0,
+            "dram__bytes.sum": 156932736.0,
+            "lts__t_bytes.sum": 168209408.0,
+            "lts__t_sector_hit_rate.pct": 52.72
+          }
+        },
+        {
+          "working_set_mib": 96,
+          "effective_gb_per_s": 897.2652733943329,
+          "effective_bytes_per_gpc_cycle": 370.4267937935488,
+          "l2_traffic_gb_per_s": 938.5373623102114,
+          "l2_traffic_bytes_per_gpc_cycle": 371.22976859203055,
+          "dram_traffic_gb_per_s": 903.4242334027984,
+          "dram_traffic_bytes_per_gpc_cycle": 357.34109538380017,
+          "dram_bytes_per_payload_byte": 0.9646739959716797,
+          "counters": {
+            "gpc__cycles_elapsed.max": 543499.0,
+            "gpu__time_duration.sum": 214976.0,
+            "dram__bytes.sum": 194214528.0,
+            "lts__t_bytes.sum": 201763008.0,
+            "lts__t_sector_hit_rate.pct": 50.1
+          }
+        },
+        {
+          "working_set_mib": 160,
+          "effective_gb_per_s": 900.2584173085016,
+          "effective_bytes_per_gpc_cycle": 358.8920417778586,
+          "l2_traffic_gb_per_s": 909.4075004330504,
+          "l2_traffic_bytes_per_gpc_cycle": 359.3800790420827,
+          "dram_traffic_gb_per_s": 899.8472198163867,
+          "dram_traffic_bytes_per_gpc_cycle": 355.6020429009193,
+          "dram_bytes_per_payload_byte": 0.9908329010009765,
+          "counters": {
+            "gpc__cycles_elapsed.max": 934945.0,
+            "gpu__time_duration.sum": 369472.0,
+            "dram__bytes.sum": 332468352.0,
+            "lts__t_bytes.sum": 336000608.0,
+            "lts__t_sector_hit_rate.pct": 50.07
+          }
+        },
+        {
+          "working_set_mib": 256,
+          "effective_gb_per_s": 896.4582525300691,
+          "effective_bytes_per_gpc_cycle": 358.3080802215771,
+          "l2_traffic_gb_per_s": 908.7121212121212,
+          "l2_traffic_bytes_per_gpc_cycle": 358.6451763606634,
+          "dram_traffic_gb_per_s": 900.9525974025973,
+          "dram_traffic_bytes_per_gpc_cycle": 355.5826929622585,
+          "dram_bytes_per_payload_byte": 0.9923937320709229,
+          "counters": {
+            "gpc__cycles_elapsed.max": 1498350.0,
+            "gpu__time_duration.sum": 591360.0,
+            "dram__bytes.sum": 532787328.0,
+            "lts__t_bytes.sum": 537376000.0,
+            "lts__t_sector_hit_rate.pct": 50.05
+          }
+        }
+      ],
+      "read_spill_onset_bracket_mib": [
+        48,
+        64
+      ],
+      "knee_method": "Last resident and first spilling read sizes, at 10% counted DRAM bytes per requested byte. Null if no unambiguous sustained crossing.",
+      "l2_resident_read": {
+        "sizes_mib": [
+          16,
+          32,
+          48
+        ],
+        "effective_gb_per_s": 3827.356047571299,
+        "effective_bytes_per_gpc_cycle": 1533.0758897975968
+      },
+      "dram_dominated_read": {
+        "sizes_mib": [
+          76,
+          80,
+          96,
+          160,
+          256
+        ],
+        "effective_gb_per_s": 947.1128275863508,
+        "effective_bytes_per_gpc_cycle": 363.63986310306933
+      }
+    }
+  }
+}
