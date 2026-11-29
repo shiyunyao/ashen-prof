@@ -33,6 +33,9 @@ CMakeFiles/
 cmake_install.cmake
 
 # Project-specific generated binaries and build trees
+.sota_src/
+workloads/sota_cutlass_gemm
+workloads/sota_marlin_w4a16
 microbench/latency_bench
 microbench/v7_hw_bench
 workloads/llm_kernels
@@ -66,6 +69,7 @@ traces_qwen14b_tier1_v5/
 
 # Temporary reports and logs
 *.log
+fast_profiler/cache_sota_blind/*.log
 *.tmp
 *.swp
 

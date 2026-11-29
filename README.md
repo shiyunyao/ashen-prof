@@ -5,27 +5,35 @@
 * **Tier 1（周期级仿真）：** 基于 NVBit Trace 与改造后的 Accel-Sim / GPGPU-Sim（含 `sm_89` 兼容层），用于局部微架构机理验证。
 * **Tier 2（快速虚拟 Profiler）：** 位于 `fast_profiler/vprof.py` 的纯 CPU、无数值静态 SASS 机理模型。结合 Occupancy、128-SM 波次量化、单 Warp 32B Sector 访存合并度、32-Bank 冲突、Soft-Max 计算-访存重叠及 SASS 内循环关键路径，单模型全网 Profile 耗时 `< 25 ms`。
 
-本仓库仅包含源码、实测真值证据以及冻结的 **v6.1** 离线回归数据集，**不包含**大体积模型权重、编译产物或 GB 级 NVBit Trace。
+本仓库包含源码、NCU 实测证据、v6.1 与 v7.0 的离线复现数据，不含模型权重、编译产物或 GB 级 NVBit Trace。
+
+**冻结 v7.0 SOTA 盲测：** 不修改 `vprof.py`，直接预测 CUTLASS v3.6.0、IST-DASLab Marlin W4A16 和 Dao-AILab FlashAttention-2 的六个用例。以 NCU 实测周期为基准，5/6 的误差在约 ±17.3% 内（最大绝对误差为 17.33%）。例外是 `flash_attn2_s4096`：模型未能刻画并发查询分块间的 L2 复用距离，将大量 L2 命中误判为 DRAM 访问，周期高估 **161.55%**。见[盲测报告](results/SOTA_BLIND_REPORT.md)。
 
 ---
 
 ## 快速开始
 
-### 1. 离线复现 v6.1 冻结回归（推荐）
-离线回归不依赖 GPU、CUDA、NCU 或任何外部模型权重，仅需 **Python 3.10+**：
+### 离线复现与校验
+在仓库根目录运行，仅需 Bash 与 **Python 3.10+**，无需 GPU、CUDA、NCU 或模型权重：
 
 ```bash
+# v6.1：基础算子排序与 CPU 耗时门禁
 ./scripts/reproduce_v6_1.sh
 
+# v7.0：四对 VAAI 内核的预测、排序与 DSE
+./scripts/reproduce_v7_0.sh
+
+# 冻结 v7.0 SOTA 盲测：重建六组预测，再核对报告
+./scripts/run_sota_blind_eval.sh
+python3 scripts/sota_blind_report.py --check
+
+# 仓库自检
+./scripts/check_repo.sh
 ```
 
-脚本会直接读取本地固化的真值表、硬件参数、SASS/资源缓存与 Manifest，重新生成 `results/v6_1/` 下的预测结果，并自动校验基础算子排序与 CPU 耗时门禁。
+v6.1 与 v7.0 分别写入 `results/v6_1/`、`results/v7_0/`。v7.0 的敏感性、预算 Pareto 和 versatility-tax 三份 DSE 表也可用 `./scripts/run_v7_dse.sh` 单独重建，见 [VAAI 报告](results/V7_VAAI_REPORT.md)。
 
-### 2. 离线复现 v7.0 VAAI
-
-运行 `./scripts/reproduce_v7_0.sh`，可在 CPU 上复现四对 VAAI 内核的预测、NCU 误差与排序门禁，并生成敏感性、预算 Pareto 和 versatility-tax DSE 表；完整结果见 `results/v7_0/` 与 `results/V7_VAAI_REPORT.md`。独立运行 `./scripts/run_v7_dse.sh` 可重建三份 DSE CSV。该流程仅使用 Python 3.10+、硬件参数、Manifest 与固化 SASS/资源缓存，不调用 GPU、CUDA 或 NCU；`results/v6_1/` 仍由独立冻结回归维护。
-
-### 3. 在 RTX 4090 真机编译 CUDA Harness
+### 在 RTX 4090 真机编译 CUDA Harness（可选）
 
 如需在本地 4090 宿主机上重新编译微基准与大语言模型 Decode Harness（需具备 `nvcc`）：
 
@@ -60,11 +68,14 @@
 
 ```text
 fast_profiler/       通用 Tier 2 静态 Profiler (vprof.py) 与固化的 SASS/资源缓存
+fast_profiler/cache_sota_blind/  三个第三方内核的盲测缓存、符号与来源记录
 microbench/          L1/L2/DRAM/SMEM 指针追逐延迟微基准 CUDA 源码
 workloads/           基础校准算子、Qwen2.5-7B/14B Decode Harness 与 Manifest
 accel-sim/           Vendored Accel-Sim 源码及 SM89 配置与兼容层
 results/v6_1/        冻结的基准真值输入与离线复现输出
 results/v7_0/        VAAI 基准真值、预测与校验和
+results/sota_blind/   六个盲测用例的 NCU 真值、预测对照表与校验和
+results/SOTA_BLIND_REPORT.md     冻结 v7.0 盲测结果与误差分析
 results/evidence/    原始 NCU 采集证据与历史迭代审计记录（仅供溯源，不参与回归）
 scripts/             离线复现、CUDA 编译与校验入口脚本
 docs/                实验协议与第三方代码修改说明

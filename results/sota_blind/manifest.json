@@ -1,0 +1,22 @@
+{
+  "algorithm": "sha256",
+  "frozen_commit": "70194ee5ab483141b6f5bc8828043a026a5785c4",
+  "inputs": {
+    "fast_profiler/cache_sota_blind/cutlass.res": "117349f6f05340e4b1b28a3e785e896c4ceafe49e0e0e71c306097b35624913b",
+    "fast_profiler/cache_sota_blind/cutlass.sass": "905680a91a0b8cca74ed3951dba9d9230b49c64b5459aaf4b3b2b2471885d1da",
+    "fast_profiler/cache_sota_blind/flash_attn2.res": "e786774817d52f0b5c2e28c4487cd9504940089e80db1112a5a3965508a30f5a",
+    "fast_profiler/cache_sota_blind/flash_attn2.sass": "d6430f5ebb1a9055038f4b73b96ee2cbd6b7c3dce9495b80691d7ddf10a31599",
+    "fast_profiler/cache_sota_blind/marlin.res": "c109b4f45b4705c44e89b1666dd1c7e3afcb546ced655e10b3c45b93201bdd5b",
+    "fast_profiler/cache_sota_blind/marlin.sass": "f8d9e20080ade115cfeb22f6fd415e0b281531a03fd1599346b004b0ddf7fe19",
+    "fast_profiler/vprof.py": "5c2f8ce48d98a5afcb303151a8ca9c564b0533cba1861ef7754b1eb401d6e104",
+    "results/hw_params_4090_v7.json": "5bc2a48237c5eb0e9f6fa8541fbfd85c6218745eb49260a228185193ea1ff030",
+    "results/sota_blind/sota_ground_truth_ncu.csv": "7d25be1b298050ec97233956fab388527cec77c9d886d57e4c18091c3356408c",
+    "scripts/run_sota_blind_eval.py": "16045c8693e18b7c940eb1618d6d9d7ce8f991598a0fc614324973a2785f4d3a",
+    "scripts/run_sota_blind_eval.sh": "7b955ae2ca2d131e2af4b534981936a79251949d108b108443cbd9e556298a69",
+    "workloads/generate_sota_manifest.py": "a72c8be5d7779daed035d373fafd8a2cfb85479d7cf2ddf092b313e3531290cc",
+    "workloads/sota_blind_manifest.json": "0532bb59f158b5ad3bad5aacfd05be2c259022d782d821586c61ca81fef45516"
+  },
+  "outputs": {
+    "results/sota_blind/sota_blind_results.csv": "2137feac5180a31db204da7db423c2de9c361e9f835dae8ecd757004c9dbe2f7"
+  }
+}
