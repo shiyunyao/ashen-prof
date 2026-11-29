@@ -1,0 +1,56 @@
+{
+  "cutlass": {
+    "m4096": {
+      "kernel_key": "13MmaMultistageINS1_9GemmShapeILi128ELi128ELi32EEE",
+      "grid_ctas": 1024,
+      "threads_per_cta": 128,
+      "active_threads": 131072,
+      "semantic_compute_ops": 137438953472,
+      "working_set_bytes": 100663296,
+      "total_access_bytes": 2181038080,
+      "logical_bytes": 2181038080,
+      "serialized_memory_ops": 128,
+      "dynamic_shared_bytes": 65536,
+      "memory_instruction_bytes": 16,
+      "warp_hmma_count": 33554432,
+      "pipeline_stages": 4,
+      "concurrent_working_set_bytes": 41943040
+    }
+  },
+  "marlin": {
+    "b64": {
+      "kernel_key": "_Z6MarlinILi256ELi4ELi8ELi8ELi4ELi8EE",
+      "grid_ctas": 128,
+      "threads_per_cta": 256,
+      "active_threads": 32768,
+      "semantic_compute_ops": 5771362304,
+      "working_set_bytes": 25182552,
+      "total_access_bytes": 73614944,
+      "logical_bytes": 73614944,
+      "serialized_memory_ops": 22,
+      "dynamic_shared_bytes": 99328,
+      "memory_instruction_bytes": 16,
+      "warp_hmma_count": 1409024,
+      "pipeline_stages": 4,
+      "concurrent_working_set_bytes": 25182552
+    }
+  },
+  "flash_attn2": {
+    "s2048": {
+      "kernel_key": "23Flash_fwd_kernel_traitsILi128ELi64ELi64ELi4ELb0ELb0E",
+      "grid_ctas": 2048,
+      "threads_per_cta": 128,
+      "active_threads": 262144,
+      "semantic_compute_ops": 68753031168,
+      "working_set_bytes": 134742016,
+      "total_access_bytes": 1174929408,
+      "logical_bytes": 1174929408,
+      "serialized_memory_ops": 16.5,
+      "dynamic_shared_bytes": 49152,
+      "memory_instruction_bytes": 16,
+      "warp_hmma_count": 17301504,
+      "pipeline_stages": 2,
+      "concurrent_working_set_bytes": 16777216
+    }
+  }
+}

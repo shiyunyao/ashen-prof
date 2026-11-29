@@ -1,0 +1,104 @@
+{
+  "cutlass": {
+    "m1024": {
+      "kernel_key": "13MmaMultistageINS1_9GemmShapeILi128ELi128ELi32EEE",
+      "grid_ctas": 64,
+      "threads_per_cta": 128,
+      "active_threads": 8192,
+      "semantic_compute_ops": 2147483648,
+      "working_set_bytes": 6291456,
+      "total_access_bytes": 35651584,
+      "logical_bytes": 35651584,
+      "serialized_memory_ops": 32,
+      "dynamic_shared_bytes": 65536,
+      "memory_instruction_bytes": 16,
+      "warp_hmma_count": 524288,
+      "pipeline_stages": 4,
+      "concurrent_working_set_bytes": 6291456
+    },
+    "m2048": {
+      "kernel_key": "13MmaMultistageINS1_9GemmShapeILi128ELi128ELi32EEE",
+      "grid_ctas": 512,
+      "threads_per_cta": 128,
+      "active_threads": 65536,
+      "semantic_compute_ops": 68719476736,
+      "working_set_bytes": 67108864,
+      "total_access_bytes": 1090519040,
+      "logical_bytes": 1090519040,
+      "serialized_memory_ops": 128,
+      "dynamic_shared_bytes": 65536,
+      "memory_instruction_bytes": 16,
+      "warp_hmma_count": 16777216,
+      "pipeline_stages": 4,
+      "concurrent_working_set_bytes": 29360128
+    }
+  },
+  "marlin": {
+    "b1": {
+      "kernel_key": "_Z6MarlinILi256ELi1ELi8ELi8ELi4ELi8EE",
+      "grid_ctas": 128,
+      "threads_per_cta": 256,
+      "active_threads": 32768,
+      "semantic_compute_ops": 90177536,
+      "working_set_bytes": 23279448,
+      "total_access_bytes": 24037472,
+      "logical_bytes": 24037472,
+      "serialized_memory_ops": 22,
+      "dynamic_shared_bytes": 98304,
+      "memory_instruction_bytes": 16,
+      "warp_hmma_count": 352256,
+      "pipeline_stages": 4,
+      "concurrent_working_set_bytes": 23279448
+    },
+    "b16": {
+      "kernel_key": "_Z6MarlinILi256ELi1ELi8ELi8ELi4ELi8EE",
+      "grid_ctas": 128,
+      "threads_per_cta": 256,
+      "active_threads": 32768,
+      "semantic_compute_ops": 1442840576,
+      "working_set_bytes": 23732568,
+      "total_access_bytes": 35841632,
+      "logical_bytes": 35841632,
+      "serialized_memory_ops": 22,
+      "dynamic_shared_bytes": 98304,
+      "memory_instruction_bytes": 16,
+      "warp_hmma_count": 352256,
+      "pipeline_stages": 4,
+      "concurrent_working_set_bytes": 23732568
+    }
+  },
+  "flash_attn2": {
+    "s1024": {
+      "kernel_key": "23Flash_fwd_kernel_traitsILi128ELi64ELi64ELi4ELb0ELb0E",
+      "grid_ctas": 1024,
+      "threads_per_cta": 128,
+      "active_threads": 131072,
+      "semantic_compute_ops": 17196646400,
+      "working_set_bytes": 67371008,
+      "total_access_bytes": 319029248,
+      "logical_bytes": 319029248,
+      "serialized_memory_ops": 8.5,
+      "dynamic_shared_bytes": 49152,
+      "memory_instruction_bytes": 16,
+      "warp_hmma_count": 4456448,
+      "pipeline_stages": 2,
+      "concurrent_working_set_bytes": 16777216
+    },
+    "s4096": {
+      "kernel_key": "23Flash_fwd_kernel_traitsILi128ELi64ELi64ELi4ELb0ELb0E",
+      "grid_ctas": 2048,
+      "threads_per_cta": 128,
+      "active_threads": 262144,
+      "semantic_compute_ops": 137472507904,
+      "working_set_bytes": 134742016,
+      "total_access_bytes": 2248671232,
+      "logical_bytes": 2248671232,
+      "serialized_memory_ops": 32.5,
+      "dynamic_shared_bytes": 49152,
+      "memory_instruction_bytes": 16,
+      "warp_hmma_count": 34078720,
+      "pipeline_stages": 2,
+      "concurrent_working_set_bytes": 16777216
+    }
+  }
+}

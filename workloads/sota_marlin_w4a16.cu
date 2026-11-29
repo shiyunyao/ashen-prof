@@ -19,11 +19,11 @@ static float value(size_t i, unsigned salt) {
 }
 
 int main(int argc, char** argv) {
-  if (argc < 2 || argc > 3) { std::fprintf(stderr, "usage: %s {b1|b16} [profile]\n", argv[0]); return 2; }
+  if (argc < 2 || argc > 3) { std::fprintf(stderr, "usage: %s {b1|b16|b64} [profile]\n", argv[0]); return 2; }
   const std::string shape = argv[1];
   const bool profile = argc == 3 && std::string(argv[2]) == "profile";
   if (argc == 3 && !profile) { std::fprintf(stderr, "unknown mode: %s\n", argv[2]); return 2; }
-  const int m = shape == "b1" ? 1 : shape == "b16" ? 16 : 0;
+  const int m = shape == "b1" ? 1 : shape == "b16" ? 16 : shape == "b64" ? 64 : 0;
   constexpr int k = 4096, n = 11008, group = 128, tile = 16;
   if (!m) { std::fprintf(stderr, "unknown shape: %s\n", argv[1]); return 2; }
 
@@ -88,7 +88,21 @@ int main(int argc, char** argv) {
   CUDA_CHECK(cudaMemcpy(db, packed.data(), packed.size() * sizeof(int32_t), cudaMemcpyHostToDevice));
   CUDA_CHECK(cudaMemcpy(ds, packed_scales.data(), packed_scales.size() * sizeof(half), cudaMemcpyHostToDevice));
   CUDA_CHECK(cudaMemset(dw, 0, workspace.size() * sizeof(int)));
-  const int launch_status = marlin_cuda(da, db, dc, ds, m, n, k, dw, group);
+  constexpr int tile_k = 128, tile_n = 128;
+  constexpr int heldout_smem = STAGES * (64 * tile_k * sizeof(half) + tile_k * tile_n / 2 + tile_n * sizeof(half));
+  int blocks = 0;
+  if (m == 64) {
+    CUDA_CHECK(cudaDeviceGetAttribute(&blocks, cudaDevAttrMultiProcessorCount, 0));
+    CUDA_CHECK(cudaFuncSetAttribute((Marlin<256, 4, 8, 8, 4, 8>), cudaFuncAttributeMaxDynamicSharedMemorySize, heldout_smem));
+  }
+  auto launch = [&]() -> int {
+    if (m != 64) return marlin_cuda(da, db, dc, ds, m, n, k, dw, group);
+    Marlin<256, 4, 8, 8, 4, 8><<<blocks, 256, heldout_smem>>>(
+        reinterpret_cast<const int4*>(da), reinterpret_cast<const int4*>(db),
+        reinterpret_cast<int4*>(dc), reinterpret_cast<const int4*>(ds), m, n, k, dw);
+    return cudaGetLastError();
+  };
+  const int launch_status = launch();
   if (launch_status) { std::fprintf(stderr, "marlin_cuda returned %d\n", launch_status); return 1; }
   CUDA_CHECK(cudaDeviceSynchronize());
   CUDA_CHECK(cudaMemcpy(output.data(), dc, output.size() * sizeof(half), cudaMemcpyDeviceToHost));
@@ -113,11 +127,11 @@ int main(int argc, char** argv) {
   for (int i = 0; i < 3; ++i) {
     std::fill(workspace.begin(), workspace.end(), 0);
     CUDA_CHECK(cudaMemcpy(dw, workspace.data(), workspace.size() * sizeof(int), cudaMemcpyHostToDevice));
-    if (marlin_cuda(da, db, dc, ds, m, n, k, dw, group)) return 1;
+    if (launch()) return 1;
   }
   CUDA_CHECK(cudaDeviceSynchronize());
   if (profile) CUDA_CHECK(cudaProfilerStart());
-  const int measured_status = marlin_cuda(da, db, dc, ds, m, n, k, dw, group);
+  const int measured_status = launch();
   if (profile) CUDA_CHECK(cudaProfilerStop());
   if (measured_status) { std::fprintf(stderr, "measured marlin_cuda returned %d\n", measured_status); return 1; }
   CUDA_CHECK(cudaDeviceSynchronize());

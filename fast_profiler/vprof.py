@@ -111,7 +111,14 @@ def parse_sass(sass: str) -> dict[str, dict[str, Any]]:
         pc = int(match.group(1), 16)
         opcode = match.group(2)
         base = opcode.split(".", 1)[0]
-        current["instructions"].append({"pc": pc, "opcode": opcode, "line": line})
+        predicate = re.search(r"@(!?)([A-Z][A-Z0-9.]*)", line)
+        current["instructions"].append({
+            "pc": pc,
+            "opcode": opcode,
+            "base": base,
+            "predicated": bool(predicate and predicate.group(2) != "PT"),
+            "line": line,
+        })
         current["opcodes"].append(opcode)
         current["counts"][base] = current["counts"].get(base, 0) + 1
     return sections
@@ -133,6 +140,129 @@ def loop_regions(section: dict[str, Any]) -> list[list[dict[str, Any]]]:
         if target_index is not None and target_index <= index:
             regions.append(instructions[target_index : index + 1])
     return regions
+
+
+def build_sass_cfg(section: dict[str, Any]) -> dict[str, Any]:
+    instructions = section.get("instructions", [])
+    if not instructions:
+        return {"blocks": [], "entry": None, "loops": [], "has_strong_wait_loop": False}
+    pc_to_index = {inst["pc"]: index for index, inst in enumerate(instructions)}
+    leaders = {0}
+    for index, inst in enumerate(instructions):
+        base = inst.get("base", inst["opcode"].split(".", 1)[0])
+        target = BRANCH_TARGET_RE.search(inst["line"])
+        if base in {"BRA", "BRX", "JMP"} and target:
+            target_index = pc_to_index.get(int(target.group(1), 16))
+            if target_index is not None:
+                leaders.add(target_index)
+        if base in {"BRA", "BRX", "JMP", "EXIT", "RET"} and index + 1 < len(instructions):
+            leaders.add(index + 1)
+    starts = sorted(leaders)
+    blocks = []
+    index_to_block = {}
+    for block_id, start in enumerate(starts):
+        end = starts[block_id + 1] if block_id + 1 < len(starts) else len(instructions)
+        block = {"id": block_id, "instructions": instructions[start:end], "successors": []}
+        blocks.append(block)
+        for index in range(start, end):
+            index_to_block[index] = block_id
+    for block_id, block in enumerate(blocks):
+        last = block["instructions"][-1]
+        base = last.get("base", last["opcode"].split(".", 1)[0])
+        following = block_id + 1 if block_id + 1 < len(blocks) else None
+        target = BRANCH_TARGET_RE.search(last["line"])
+        target_id = None
+        if target:
+            target_id = index_to_block.get(pc_to_index.get(int(target.group(1), 16), -1))
+        predicated = last.get("predicated", False)
+        if base in {"BRA", "BRX", "JMP"}:
+            successors = [target_id] if target_id is not None else []
+            if predicated and following is not None:
+                successors.append(following)
+        elif base in {"EXIT", "RET"}:
+            successors = [following] if predicated and following is not None else []
+        else:
+            successors = [following] if following is not None else []
+        block["successors"] = list(dict.fromkeys(successors))
+    predecessors = {block["id"]: set() for block in blocks}
+    for block in blocks:
+        for successor in block["successors"]:
+            predecessors[successor].add(block["id"])
+    all_blocks = set(predecessors)
+    dominators = {block_id: ({block_id} if block_id == 0 else set(all_blocks)) for block_id in all_blocks}
+    changed = True
+    while changed:
+        changed = False
+        for block_id in all_blocks - {0}:
+            incoming = predecessors[block_id]
+            common = set.intersection(*(dominators[parent] for parent in incoming)) if incoming else set()
+            updated = {block_id} | common
+            if updated != dominators[block_id]:
+                dominators[block_id] = updated
+                changed = True
+    loops = []
+    for tail in blocks:
+        for head in tail["successors"]:
+            if head > tail["id"] or (head == tail["id"] and len(tail["instructions"]) == 1):
+                continue
+            if head not in dominators[tail["id"]]:
+                continue
+            members = {head, tail["id"]}
+            stack = [tail["id"]] if tail["id"] != head else []
+            while stack:
+                node = stack.pop()
+                for predecessor in predecessors[node]:
+                    if predecessor not in members:
+                        members.add(predecessor)
+                        stack.append(predecessor)
+            loops.append({"head": head, "tail": tail["id"], "blocks": members})
+    strong_wait = False
+    for loop in loops:
+        if any(loop['blocks'] < outer['blocks'] for outer in loops):
+            ops = [inst['opcode'] for member in loop['blocks'] for inst in blocks[member]['instructions']]
+            if (not any(op.startswith(('HMMA', 'IMMA', 'WGMMA')) for op in ops)
+                    and any(op.startswith(('LDG.E.STRONG', 'ATOM', 'MEMBAR')) for op in ops)):
+                strong_wait = True
+                break
+    return {"blocks": blocks, "entry": 0, "loops": loops, "has_strong_wait_loop": strong_wait}
+
+
+def ad102_pipe_counts(opcodes: list[str]) -> dict[str, int]:
+    pipes = dict.fromkeys(("tensor", "fma", "alu", "uniform", "shared", "global", "ldgsts", "sfu", "barrier", "control", "other"), 0)
+    pipes["fp64"] = 0
+    pipes['bar'] = 0
+    fma = {"FFMA", "FADD", "FMUL", "FMA", "FSEL", "FMNMX", "FSET", "FSETP", "HFMA2", "HADD2", "HMUL2", "HSET2", "HSETP2", "HMN2", "F2FP", "F2F", "I2F", "F2I", "FCHK", "FRND"}
+    sfu = {"MUFU", "RCP", "RSQ", "EX2", "LG2", "SIN", "COS"}
+    control = {"BRA", "BRX", "JMP", "BSSY", "BSYNC", "WARPSYNC", "BAR", "EXIT", "RET", "CALL", "MEMBAR", "DEPBAR", "ERRBAR", "CCTL"}
+    shared = {"LDS", "STS", "LDSM", "LDGSTS"}
+    for opcode in opcodes:
+        base = opcode.split(".", 1)[0]
+        if base.startswith(("HMMA", "IMMA", "WGMMA")):
+            pipes["tensor"] += 1
+        elif base in {"DADD", "DMUL", "DFMA", "DMNMX", "DSET", "DSETP"}:
+            pipes["fp64"] += 1
+        elif base in fma:
+            pipes["fma"] += 1
+        elif base == "LDGSTS":
+            pipes["shared"] += 1
+            pipes["ldgsts"] += 1
+        elif base in shared:
+            pipes["shared"] += 1
+        elif base.startswith(("LDG", "STG")) or base in {"LD", "ST", "ATOM", "RED"}:
+            pipes["global"] += 1
+        elif base in sfu:
+            pipes["sfu"] += 1
+        elif base in control:
+            pipes["barrier" if base in {"BAR", "MEMBAR", "DEPBAR", "ERRBAR"} else "control"] += 1
+            if base == 'BAR':
+                pipes['bar'] += 1
+        elif base.startswith("U") or base in {"S2UR", "R2UR", "VOTEU"}:
+            pipes["uniform"] += 1
+        elif base.startswith(("I", "LOP", "SHF", "LEA", "PLOP", "BMSK", "IMNMX")):
+            pipes["alu"] += 1
+        else:
+            pipes["other"] += 1
+    return pipes
 
 
 def critical_path_model(
@@ -457,8 +587,107 @@ def staged_body(body: list, regions: list, loads: list) -> list:
     return result + remaining
 
 
-def warp_instruction_mix(spec: dict, section: dict, bytes_per_request: float) -> tuple[dict, float]:
+def cfg_warp_instruction_mix(spec: dict, section: dict, cfg: dict | None = None) -> tuple[dict[str, float], dict[str, float]]:
+    if cfg is None:
+        cfg = build_sass_cfg(section)
+    blocks = cfg["blocks"]
+    if not blocks:
+        return {}, {}
+    warps = spec["grid_ctas"] * math.ceil(spec["threads_per_cta"] / 32)
+    hmma = lambda block: sum(
+        inst["base"].startswith(("HMMA", "IMMA", "WGMMA")) for inst in block["instructions"]
+    )
+    phase_compute = {"FFMA", "FADD", "FMUL", "FMA", "HFMA2", "HADD2", "MUFU"}
+    candidates = [loop for loop in cfg["loops"] if sum(hmma(blocks[i]) for i in loop["blocks"]) > 0]
+    weights: dict[int, float] = {}
+    selected: set[int] = set()
+    if candidates:
+        ordered = sorted(candidates, key=lambda item: (
+            sum(hmma(blocks[i]) for i in item["blocks"]),
+            sum(inst["base"] in phase_compute for i in item["blocks"] for inst in blocks[i]["instructions"]),
+            len(item["blocks"]),
+        ), reverse=True)
+        owner = {}
+        for loop in ordered:
+            members = loop["blocks"]
+            if selected.isdisjoint(members):
+                selected.update(members)
+                owner.update(dict.fromkeys(members, members))
+        spine_hmma = sum(hmma(blocks[i]) for i in selected)
+        trip_weight = float(spec.get("warp_hmma_count", 0)) / max(1, spine_hmma)
+        if not trip_weight:
+            raise ValueError("warp_hmma_count required for CFG tensor loop")
+        exceptional: set[int] = set()
+        waits = [loop["blocks"] for loop in cfg["loops"]
+                 if loop["blocks"] < owner.get(loop["head"], set())
+                 and not any(hmma(blocks[i]) for i in loop["blocks"])]
+        exceptional.update(*waits)
+        for block in blocks:
+            if block["id"] not in selected:
+                continue
+            last = block["instructions"][-1]
+            target = BRANCH_TARGET_RE.search(last["line"])
+            if not target or not last.get("predicated"):
+                continue
+            target_pc = int(target.group(1), 16)
+            target_id = next((item["id"] for item in blocks if item["instructions"][0]["pc"] == target_pc), None)
+            members = owner[block["id"]]
+            if target_id is None or target_id <= block["id"] or target_id not in members:
+                continue
+            arm = set(range(block["id"] + 1, target_id)) & members
+            if not any(hmma(blocks[i]) for i in arm) and (
+                any(wait <= arm for wait in waits) or any(
+                    inst["base"] in {"BAR", "STG", "ATOM", "RED", "MEMBAR"}
+                    or inst["opcode"].startswith("LDG.E.STRONG")
+                    for i in arm for inst in blocks[i]["instructions"]
+                )
+            ):
+                exceptional.update(arm)
+        for block_id in selected:
+            weights[block_id] = warps if block_id in exceptional else trip_weight
+    reachable = set()
+    stack = [cfg["entry"]]
+    while stack:
+        block_id = stack.pop()
+        if block_id in reachable:
+            continue
+        reachable.add(block_id)
+        stack.extend(blocks[block_id]["successors"])
+    for block_id in reachable - selected:
+        weights[block_id] = warps
+    mix: Counter[str] = Counter()
+    for block_id, weight in weights.items():
+        for inst in blocks[block_id]["instructions"]:
+            mix[inst["opcode"]] += weight
+    pipe_counts: Counter[str] = Counter()
+    for opcode, count in mix.items():
+        for pipe, present in ad102_pipe_counts([opcode]).items():
+            if present:
+                pipe_counts[pipe] += count
+    dynamic = {
+        "fp32": float(pipe_counts["fma"]),
+        "fp64": float(pipe_counts["fp64"]),
+        "integer": float(pipe_counts["alu"]),
+        "uniform": float(pipe_counts["uniform"]),
+        "sfu": float(pipe_counts["sfu"]),
+        "tensor": float(spec.get("warp_hmma_count", pipe_counts["tensor"])),
+        "shared": float(pipe_counts["shared"]),
+        "global": float(pipe_counts["global"]),
+        "barrier": float(pipe_counts["barrier"]),
+        "control": float(pipe_counts["control"]),
+        "other": float(pipe_counts["other"]),
+    }
+    pipe_counts["tensor"] = dynamic["tensor"]
+    return dynamic, dict(pipe_counts)
+
+
+def warp_instruction_mix(
+    spec: dict, section: dict, bytes_per_request: float, include_pipe_counts: bool = False
+) -> tuple[dict, float] | tuple[dict, float, dict[str, float]]:
     """Use warp, not lane, instructions. Anchor loop trips to MMA or MAC work."""
+    if spec.get("warp_hmma_count") and not spec.get("staged_loads_per_lane"):
+        dynamic, pipe_counts = cfg_warp_instruction_mix(spec, section)
+        return (dynamic, 0.0, pipe_counts) if include_pipe_counts else (dynamic, 0.0)
     regions = loop_regions(section)
     tensor = classify(section['opcodes'])['tensor']
     anchor = ('HMMA', 'IMMA', 'WGMMA') if tensor else ('FFMA', 'FMA')
@@ -496,11 +725,17 @@ def warp_instruction_mix(spec: dict, section: dict, bytes_per_request: float) ->
         warps = spec['grid_ctas'] * math.ceil(spec['threads_per_cta'] / 32)
         mix.update({key: count * warps for key, count in Counter(outside).items()})
     dynamic = dict.fromkeys(counts, 0.0)
+    pipe_counts: Counter[str] = Counter()
     for opcode, count in mix.items():
+        for pipe, present in ad102_pipe_counts([opcode]).items():
+            if present:
+                pipe_counts[pipe] += count
         for category, present in classify([opcode]).items():
             if present:
                 dynamic[category] += count
     dynamic['tensor'] = warp_hmma
+    if include_pipe_counts:
+        return dynamic, mix['HADD2.F32'], dict(pipe_counts)
     return dynamic, mix['HADD2.F32']
 
 
@@ -537,7 +772,17 @@ def multi_regime_cycles(spec: dict, section: dict, hardware: dict, occ: dict,
     waves_per_sm = math.ceil(grid / active_sms)
     wave_util = grid / (active_sms * waves_per_sm)
     amplification = transactions['sector_amplification']
-    dynamic, conversions = warp_instruction_mix(spec, section, transactions['logical_bytes_per_warp'])
+    tensor_cfg = spec.get('warp_hmma_count') and not spec.get('staged_loads_per_lane')
+    cfg = build_sass_cfg(section) if tensor_cfg or any(
+        op.startswith(('LDG.E.STRONG', 'ATOM', 'MEMBAR')) for op in section['opcodes']) else None
+    strong_wait = bool(cfg and cfg['has_strong_wait_loop'])
+    if tensor_cfg:
+        dynamic, pipe_counts = cfg_warp_instruction_mix(spec, section, cfg)
+        conversions = 0.0
+    else:
+        dynamic, conversions, pipe_counts = warp_instruction_mix(
+            spec, section, transactions['logical_bytes_per_warp'], include_pipe_counts=True
+        )
     total = sum(dynamic.values())
     tensor = 0.0
     if dynamic['tensor']:
@@ -551,10 +796,12 @@ def multi_regime_cycles(spec: dict, section: dict, hardware: dict, occ: dict,
     overhead = device.get('non_math_overhead_scale', 1.0)
     if overhead < 0:
         raise ValueError('non_math_overhead_scale must be nonnegative')
-    issue = (total - dynamic['tensor'] + (overhead - 1) * (dynamic['integer'] + dynamic['control'])) / schedulers
-    int_pipe = dynamic['integer'] * overhead / 2
+    issue = (total - dynamic['tensor'] + (overhead - 1) * (dynamic['integer'] + dynamic.get('uniform', 0) + dynamic['control'])) / schedulers
+    int_pipe = (dynamic['integer'] + dynamic.get('uniform', 0)) * overhead / 2
     lsu_pipe = dynamic['shared'] * conflict + dynamic['global']
-    alpha = DEFAULT_OVERLAP_ALPHA
+    async_copy = pipe_counts.get('ldgsts', 0) > 0
+    stages = max(2, int(spec.get('pipeline_stages', 0))) if async_copy else 1
+    alpha = DEFAULT_OVERLAP_ALPHA / stages
     arithmetic = max(int_pipe, conversions, dynamic['sfu'] * 2, dynamic['fp32'] / schedulers)
     simt = max(issue, max(arithmetic, lsu_pipe) + alpha * min(arithmetic, lsu_pipe)) / (active_sms * wave_util)
     compute = max(simt, tensor) + alpha * min(simt, tensor)
@@ -574,6 +821,14 @@ def multi_regime_cycles(spec: dict, section: dict, hardware: dict, occ: dict,
     fill = spec.get('sector_fill_fraction', 1 / max(1.0, amplification))
     l2_bytes = min(sector_bytes, access / fill)
     dram_bytes = l2_bytes * (1 - hit)
+    if streaming and 'concurrent_working_set_bytes' in spec:
+        footprint = spec['concurrent_working_set_bytes']
+        if not 0 <= footprint <= spec['working_set_bytes']:
+            raise ValueError('concurrent working set must be a subset of the working set')
+        reuse_hit = resident_hit_rate(footprint, device['l2_cache_bytes'], streaming['read'])
+        compulsory_bytes = spec['working_set_bytes'] * (1 - hit)
+        dram_bytes = min(l2_bytes, max((1 - reuse_hit) * l2_bytes, compulsory_bytes))
+        hit = max(0.0, min(1.0, 1 - dram_bytes / max(1.0, l2_bytes)))
     l2 = l2_bytes / l2_bw
     dram = dram_bytes / dram_bw
     lsu = tag_issue_cycles(spec, access, sector_bytes / 32, active_sms, device.get('l1_sector_throughput', 4))
@@ -586,6 +841,11 @@ def multi_regime_cycles(spec: dict, section: dict, hardware: dict, occ: dict,
     staged = any(op.startswith('BAR.') for op in section['opcodes']) and any(
         op.startswith('STS') for op in section['opcodes'])
     wave_latency = spec.get('cta_staged_load_rounds', 0) * latency * occ['waves'] if staged else 0.0
+    warps_per_cta = occ['warps_per_cta']
+    bar_per_cta_warp = pipe_counts.get('bar', 0) / (grid * warps_per_cta)
+    if not wave_latency and warps_per_cta > 1 and bar_per_cta_warp and (async_copy or strong_wait):
+        drain = bar_per_cta_warp * DEFAULT_BARRIER_LATENCY * (warps_per_cta - 1) / schedulers
+        wave_latency = occ['waves'] * (drain + (chase['l2']['cycles_per_access'] if strong_wait else 0))
     # The chip-side bandwidth and the SM-side L2 injection limit are separate roofs.
     # This allows a few SMs to use more than their pro-rata share of DRAM.
     injection = l2_bytes / (l2_bw / 128 * active_sms)
@@ -614,13 +874,15 @@ def multi_regime_cycles(spec: dict, section: dict, hardware: dict, occ: dict,
     cycles = bulk + tail + wave_overhead
     bottleneck = ('Compute-bound' if regime.startswith('Compute') else
                   'Latency-bound' if regime == 'Latency-Exposed' else 'Memory-bound')
-    return dict(dynamic_instruction_counts=dynamic, predicted_cycles=round(cycles, 3),
+    return dict(dynamic_instruction_counts=dynamic, ad102_pipe_instruction_counts=pipe_counts,
+                predicted_cycles=round(cycles, 3),
                 predicted_ms_at_2_52GHz=round(cycles / 2.52e6, 6), bottleneck=bottleneck, regime=regime,
                 versatility_tax_ratio=(total - dynamic['fp32'] - dynamic['tensor']) / total if total else 0,
                 l2_estimated_hit_rate=hit, l2_traffic_bytes=l2_bytes, dram_traffic_bytes=dram_bytes,
                 tensor_cycles=round(tensor, 3), simt_compute_cycles=round(simt, 3),
                 wave_overhead_cycles=round(wave_overhead, 3), overlap_alpha=alpha,
-                barrier_drain_cycles=round(wave_latency, 3),
+                barrier_drain_cycles=round(wave_latency, 3), bar_per_cta_warp=bar_per_cta_warp,
+                has_strong_wait_loop=strong_wait,
                 l2_throughput_cycles=round(max(l2, injection), 3), dram_throughput_cycles=round(dram, 3),
                 lsu_sector_cycles=round(lsu, 3), skew_tail_cycles=round(tail, 3), compute_cycles=round(compute, 3),
                 throughput_cycles=round(throughput, 3), raw_latency_cycles=round(raw, 3),

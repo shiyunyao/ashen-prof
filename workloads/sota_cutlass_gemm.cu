@@ -28,13 +28,13 @@ static float input_value(size_t i, unsigned salt) {
 }
 
 int main(int argc, char** argv) {
-  if (argc < 2 || argc > 3) { std::fprintf(stderr, "usage: %s {m1024|m2048} [profile]\n", argv[0]); return 2; }
+  if (argc < 2 || argc > 3) { std::fprintf(stderr, "usage: %s {m1024|m2048|m4096} [profile]\n", argv[0]); return 2; }
   const std::string shape = argv[1];
   const bool profile = argc == 3 && std::string(argv[2]) == "profile";
   if (argc == 3 && !profile) { std::fprintf(stderr, "unknown mode: %s\n", argv[2]); return 2; }
-  const int m = shape == "m1024" ? 1024 : shape == "m2048" ? 2048 : 0;
-  const int k = shape == "m2048" ? 4096 : 1024;
-  const int n = shape == "m2048" ? 4096 : 1024;
+  const int m = shape == "m1024" ? 1024 : shape == "m2048" ? 2048 : shape == "m4096" ? 4096 : 0;
+  const int k = m == 1024 ? 1024 : 4096;
+  const int n = k;
   if (!m) { std::fprintf(stderr, "unknown shape: %s\n", argv[1]); return 2; }
   std::vector<cutlass::half_t> a(size_t(m) * k), b(size_t(k) * n), c(size_t(m) * n);
   for (size_t i = 0; i < a.size(); ++i) a[i] = cutlass::half_t(input_value(i, 1));

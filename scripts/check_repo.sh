@@ -7,6 +7,11 @@ cd "$ROOT"
 python3 -m py_compile fast_profiler/*.py scripts/*.py workloads/*.py
 python3 workloads/generate_vaai_manifest.py --check
 python3 scripts/check_qwen_dse.py
+python3 scripts/parse_sota_deep_profile.py --check results/evidence/sota_deep_ncu_raw/20261129T144335Z
+python3 workloads/generate_v8_sota_manifest.py --check
+python3 workloads/generate_v8_heldout_manifest.py --check
+python3 scripts/check_v8_model.py
+python3 scripts/v8_upgrade_report.py --check
 for script in scripts/*.sh; do bash -n "$script"; done
 
 if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then

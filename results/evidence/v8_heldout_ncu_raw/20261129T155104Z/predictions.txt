@@ -1,0 +1,44 @@
+{
+  "cutlass_m4096": {
+    "v7": {
+      "vprof_cycles": 6552911.0,
+      "vprof_warp_inst": 82362368.0,
+      "dram_traffic_bytes": 2181038080.0,
+      "l2_estimated_hit_rate": 0.0
+    },
+    "v8": {
+      "vprof_cycles": 2271775.312,
+      "vprof_warp_inst": 89239552.0,
+      "dram_traffic_bytes": 100663296.0,
+      "l2_estimated_hit_rate": 0.9538461538461538
+    }
+  },
+  "marlin_b64": {
+    "v7": {
+      "vprof_cycles": 110918.914,
+      "vprof_warp_inst": 14892928.0,
+      "dram_traffic_bytes": 261822.89474707964,
+      "l2_estimated_hit_rate": 0.9964433458681015
+    },
+    "v8": {
+      "vprof_cycles": 96644.884,
+      "vprof_warp_inst": 7537664.0,
+      "dram_traffic_bytes": 261822.89474707964,
+      "l2_estimated_hit_rate": 0.9964433458681015
+    }
+  },
+  "flash_attn2_s2048": {
+    "v7": {
+      "vprof_cycles": 3516570.446,
+      "vprof_warp_inst": 45334528.0,
+      "dram_traffic_bytes": 1174929408.0,
+      "l2_estimated_hit_rate": 0.0
+    },
+    "v8": {
+      "vprof_cycles": 1205572.045,
+      "vprof_warp_inst": 94687232.0,
+      "dram_traffic_bytes": 134742016.0,
+      "l2_estimated_hit_rate": 0.8853190539937528
+    }
+  }
+}
