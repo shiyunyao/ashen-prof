@@ -68,6 +68,11 @@ def check_sota(hardware):
                                {**spec, **changes}, section, resource)
 
         base = predict()
+        mix = base['dynamic_instruction_counts']
+        pipes = base['ad102_pipe_instruction_counts']
+        assert mix['ldgsts'] == pipes['ldgsts'] > 0
+        assert mix['shared'] + mix['ldgsts'] == pipes['shared']
+        assert sum(mix.values()) == sum(value for key, value in pipes.items() if key not in ('ldgsts', 'bar'))
         warps = spec['threads_per_cta'] // 32
         assert base['has_strong_wait_loop'] == (library == 'marlin')
         drain = base['bar_per_cta_warp'] * vprof.DEFAULT_BARRIER_LATENCY * (warps - 1) / 4
@@ -91,6 +96,7 @@ def check_sota(hardware):
                 misses = [row['dram_traffic_bytes'] for row in rows]
                 assert misses == sorted(misses, reverse=True) and misses[0] > misses[-1]
         stages = [predict(pipeline_stages=depth) for depth in (0, 2, 4, 8)]
+        assert all(row['compute_cycles'] == base['compute_cycles'] for row in stages)
         assert [row['overlap_alpha'] for row in stages] == [vprof.DEFAULT_OVERLAP_ALPHA / depth for depth in (2, 2, 4, 8)]
         cycles = [row['predicted_cycles'] for row in stages]
         assert cycles == sorted(cycles, reverse=True) and cycles[0] > cycles[-1]

@@ -12,6 +12,8 @@ python3 workloads/generate_v8_sota_manifest.py --check
 python3 workloads/generate_v8_heldout_manifest.py --check
 python3 scripts/check_v8_model.py
 python3 scripts/v8_upgrade_report.py --check
+python3 scripts/analyze_v8_residual.py --check
+python3 scripts/v8_1_upgrade_report.py --check
 for script in scripts/*.sh; do bash -n "$script"; done
 
 if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then

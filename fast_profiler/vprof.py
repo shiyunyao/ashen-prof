@@ -671,7 +671,8 @@ def cfg_warp_instruction_mix(spec: dict, section: dict, cfg: dict | None = None)
         "uniform": float(pipe_counts["uniform"]),
         "sfu": float(pipe_counts["sfu"]),
         "tensor": float(spec.get("warp_hmma_count", pipe_counts["tensor"])),
-        "shared": float(pipe_counts["shared"]),
+        "shared": float(pipe_counts["shared"] - pipe_counts["ldgsts"]),
+        "ldgsts": float(pipe_counts["ldgsts"]),
         "global": float(pipe_counts["global"]),
         "barrier": float(pipe_counts["barrier"]),
         "control": float(pipe_counts["control"]),
@@ -796,15 +797,25 @@ def multi_regime_cycles(spec: dict, section: dict, hardware: dict, occ: dict,
     overhead = device.get('non_math_overhead_scale', 1.0)
     if overhead < 0:
         raise ValueError('non_math_overhead_scale must be nonnegative')
-    issue = (total - dynamic['tensor'] + (overhead - 1) * (dynamic['integer'] + dynamic.get('uniform', 0) + dynamic['control'])) / schedulers
+    issue_work = total if tensor_cfg else total - dynamic['tensor']
+    issue = (issue_work + (overhead - 1) * (dynamic['integer'] + dynamic.get('uniform', 0) + dynamic['control'])) / schedulers
     int_pipe = (dynamic['integer'] + dynamic.get('uniform', 0)) * overhead / 2
-    lsu_pipe = dynamic['shared'] * conflict + dynamic['global']
+    lsu_pipe = dynamic['shared'] * conflict + dynamic['global'] + dynamic.get('ldgsts', 0)
     async_copy = pipe_counts.get('ldgsts', 0) > 0
     stages = max(2, int(spec.get('pipeline_stages', 0))) if async_copy else 1
     alpha = DEFAULT_OVERLAP_ALPHA / stages
-    arithmetic = max(int_pipe, conversions, dynamic['sfu'] * 2, dynamic['fp32'] / schedulers)
-    simt = max(issue, max(arithmetic, lsu_pipe) + alpha * min(arithmetic, lsu_pipe)) / (active_sms * wave_util)
-    compute = max(simt, tensor) + alpha * min(simt, tensor)
+    capacity = active_sms * wave_util
+    if tensor_cfg:
+        scalar_math = (dynamic['fp32'] / schedulers + dynamic['sfu'] * 2 + dynamic['fp64'] * 16) / capacity
+        math_service = tensor + scalar_math
+        independent = (max(int_pipe, lsu_pipe) + DEFAULT_OVERLAP_ALPHA * min(int_pipe, lsu_pipe)) / capacity
+        simt = max(issue / capacity, scalar_math, independent)
+        compute = max(issue / capacity, max(math_service, independent)
+                      + DEFAULT_OVERLAP_ALPHA * min(math_service, independent))
+    else:
+        arithmetic = max(int_pipe, conversions, dynamic['sfu'] * 2, dynamic['fp32'] / schedulers)
+        simt = max(issue, max(arithmetic, lsu_pipe) + alpha * min(arithmetic, lsu_pipe)) / capacity
+        compute = max(simt, tensor) + alpha * min(simt, tensor)
 
     access = spec.get('total_access_bytes', spec.get('effective_memory_bytes', spec['logical_bytes']))
     hit = 0.0
@@ -874,7 +885,9 @@ def multi_regime_cycles(spec: dict, section: dict, hardware: dict, occ: dict,
     cycles = bulk + tail + wave_overhead
     bottleneck = ('Compute-bound' if regime.startswith('Compute') else
                   'Latency-bound' if regime == 'Latency-Exposed' else 'Memory-bound')
-    return dict(dynamic_instruction_counts=dynamic, ad102_pipe_instruction_counts=pipe_counts,
+    diagnostics = dict(issue_floor_cycles=issue / capacity, scalar_math_cycles=scalar_math,
+                       lsu_instruction_cycles=lsu_pipe / capacity, independent_cycles=independent) if tensor_cfg else {}
+    return dict(**diagnostics, dynamic_instruction_counts=dynamic, ad102_pipe_instruction_counts=pipe_counts,
                 predicted_cycles=round(cycles, 3),
                 predicted_ms_at_2_52GHz=round(cycles / 2.52e6, 6), bottleneck=bottleneck, regime=regime,
                 versatility_tax_ratio=(total - dynamic['fp32'] - dynamic['tensor']) / total if total else 0,
