@@ -1,0 +1,1426 @@
+{
+  "blind12_01_cublas_tf32_gemm": {
+    "domain": "closed_modern",
+    "kernel_index": 0,
+    "kernel_count": 1,
+    "kernel_name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_128x128_16x5_nn_align4>(cutlass_80_tensorop_s1688gemm_128x128_16x5_nn_align4::Params)",
+    "window_kernels": [
+      "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_128x128_16x5_nn_align4>(cutlass_80_tensorop_s1688gemm_128x128_16x5_nn_align4::Params)"
+    ],
+    "launch": {
+      "block_dim": [
+        128,
+        1,
+        1
+      ],
+      "dynamic_shared_bytes": 81920,
+      "grid_dim": [
+        128,
+        3,
+        1
+      ]
+    },
+    "spin_loops": [],
+    "persistent_queue_loops": [],
+    "v9_2": {
+      "status": "ok",
+      "predicted_cycles": 624791.9822878327,
+      "predicted_ms": 0.24688606025223353,
+      "clock_mhz": 2530.68958875,
+      "l2_state": "warm",
+      "boost_ms_range": [
+        0.2239397785977895,
+        0.24646626520230086
+      ],
+      "dse_validity": "schedule_sensitive",
+      "dse_validity_reasons": [
+        "strong cross-CTA line contention"
+      ],
+      "knob_validity": {
+        "sm_count": false,
+        "l2_cache_bytes": false,
+        "dram_bw": false,
+        "carveout": false,
+        "registers": false,
+        "tensor_rate": false,
+        "clock_mhz": false,
+        "carveout_shared_bytes": false,
+        "grid_ctas": false,
+        "tensor_throughput_scale": false,
+        "dram_bw_scale": false,
+        "dynamic_shared_bytes": false,
+        "grid_ctas_override": false,
+        "l2_state": false,
+        "l2_bw_scale": false,
+        "max_regs_per_thread": false
+      },
+      "mode": "dynamic",
+      "is_static_fallback": false,
+      "confidence": "medium",
+      "unknown_dynamic_fields": [],
+      "unsupported_opcodes": {},
+      "pred_l1_sectors": 19660800.0,
+      "pred_l2_bytes": 629145600.0,
+      "pred_dram_bytes": 116.49861307684594,
+      "pred_l2_hit_rate": 1.0,
+      "pred_l2_read_bytes": 603979776.0,
+      "pred_l2_write_bytes": 25165824.0,
+      "pred_dram_read_bytes": 0.0,
+      "pred_dram_write_bytes": 116.49861307684594,
+      "l1_capacity": 48128,
+      "l1_hit_rate": 0.0,
+      "working_set_bytes": 10354056.942648591,
+      "concurrent_working_set_bytes": 4739072.0,
+      "warp_requests": {
+        "global_read": 0.0,
+        "global_write": 49152.0,
+        "local_read": 0,
+        "local_write": 0,
+        "ldgsts": 1179648.0,
+        "tex": 0,
+        "atomg": 0,
+        "redg": 0,
+        "shared": 6076416.0,
+        "const": 10752.0,
+        "atoms": 0
+      },
+      "pred_warp_insts": 43149312.0,
+      "pred_active_blocks_per_sm": 1,
+      "pred_active_warps_per_sm": 4,
+      "component_cycles": {
+        "compute": 610518.9279909576,
+        "issue": 78999.0,
+        "tensor": 610518.9279909576,
+        "fp64": 0.0,
+        "sfu": 0.0,
+        "lsu": 133336.72548264428,
+        "lsu_shared": 75306.71767419224,
+        "latency_exposed": 0.0,
+        "sync_bar": 14273.054296875001,
+        "sync_membar": 0.0,
+        "atomic_shared": 0.0,
+        "atomic_global": 0.0,
+        "l2_bw": 353482.82486269326,
+        "dram_bw": 0.36870794203554547,
+        "tail_wave_loss": 0.0
+      },
+      "dominant_bottleneck": "compute"
+    }
+  },
+  "blind12_02_cublas_strided_batched_fp32": {
+    "domain": "closed_modern",
+    "kernel_index": 0,
+    "kernel_count": 1,
+    "kernel_name": "ampere_sgemm_128x128_nn",
+    "window_kernels": [
+      "ampere_sgemm_128x128_nn"
+    ],
+    "launch": {
+      "block_dim": [
+        256,
+        1,
+        1
+      ],
+      "dynamic_shared_bytes": 0,
+      "grid_dim": [
+        4,
+        4,
+        32
+      ]
+    },
+    "spin_loops": [],
+    "persistent_queue_loops": [],
+    "v9_2": {
+      "status": "ok",
+      "predicted_cycles": 311688.8721875,
+      "predicted_ms": 0.12316361262680758,
+      "clock_mhz": 2530.68958875,
+      "l2_state": "warm",
+      "boost_ms_range": [
+        0.11171644164426524,
+        0.12295419021203156
+      ],
+      "dse_validity": "reusable",
+      "dse_validity_reasons": [],
+      "knob_validity": {
+        "sm_count": true,
+        "l2_cache_bytes": true,
+        "dram_bw": true,
+        "carveout": true,
+        "registers": true,
+        "tensor_rate": true,
+        "clock_mhz": true,
+        "carveout_shared_bytes": true,
+        "grid_ctas": true,
+        "tensor_throughput_scale": true,
+        "dram_bw_scale": true,
+        "dynamic_shared_bytes": true,
+        "grid_ctas_override": true,
+        "l2_state": true,
+        "l2_bw_scale": true,
+        "max_regs_per_thread": true
+      },
+      "mode": "dynamic",
+      "is_static_fallback": false,
+      "confidence": "high",
+      "unknown_dynamic_fields": [],
+      "unsupported_opcodes": {},
+      "pred_l1_sectors": 9437184.0,
+      "pred_l2_bytes": 53264768.0,
+      "pred_dram_bytes": 1.1175884297133216,
+      "pred_l2_hit_rate": 1.0,
+      "pred_l2_read_bytes": 19710336.0,
+      "pred_l2_write_bytes": 33554432.0,
+      "pred_dram_read_bytes": 0.0,
+      "pred_dram_write_bytes": 1.1175884297133216,
+      "l1_capacity": 95744,
+      "l1_hit_rate": 0.9265732765197754,
+      "working_set_bytes": 8256462.031210029,
+      "concurrent_working_set_bytes": 5580800.0,
+      "warp_requests": {
+        "global_read": 2097152.0,
+        "global_write": 262144.0,
+        "local_read": 0,
+        "local_write": 0,
+        "ldgsts": 0,
+        "tex": 0,
+        "atomg": 0,
+        "redg": 0,
+        "shared": 10883072.0,
+        "const": 0,
+        "atoms": 0
+      },
+      "pred_warp_insts": 156110848.0,
+      "pred_active_blocks_per_sm": 2,
+      "pred_active_warps_per_sm": 16,
+      "component_cycles": {
+        "compute": 304904.0,
+        "issue": 304904.0,
+        "tensor": 0.0,
+        "fp64": 0.0,
+        "sfu": 0.0,
+        "lsu": 127310.3718063347,
+        "lsu_shared": 85024.0,
+        "latency_exposed": 0.0,
+        "sync_bar": 6784.8721875,
+        "sync_membar": 0.0,
+        "atomic_shared": 0.0,
+        "atomic_global": 0.0,
+        "l2_bw": 43158.217720020075,
+        "dram_bw": 0.0035370698335312045,
+        "tail_wave_loss": 0.0
+      },
+      "dominant_bottleneck": "compute"
+    }
+  },
+  "blind12_03_cufft_2d_c2c": {
+    "domain": "closed_modern",
+    "kernel_index": 0,
+    "kernel_count": 2,
+    "kernel_name": "void regular_fft<512u, EPT<8u>, 8u, 4u, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, float, HostConfigPlaceholder>(kernel_arguments_t<unsigned int>)",
+    "window_kernels": [
+      "void regular_fft<512u, EPT<8u>, 8u, 4u, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, float, HostConfigPlaceholder>(kernel_arguments_t<unsigned int>)",
+      "void vector_fft<512u, EPT<8u>, 1u, 32u, (padding_t)70, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)0, unsigned int, float, HostConfigPlaceholder>(kernel_arguments_t<unsigned int>)"
+    ],
+    "launch": {
+      "block_dim": [
+        8,
+        64,
+        1
+      ],
+      "dynamic_shared_bytes": 32768,
+      "grid_dim": [
+        64,
+        1,
+        1
+      ]
+    },
+    "spin_loops": [],
+    "persistent_queue_loops": [],
+    "v9_2": {
+      "status": "ok",
+      "predicted_cycles": 3160.2206692750206,
+      "predicted_ms": 0.0012487587111922206,
+      "clock_mhz": 2530.68958875,
+      "l2_state": "warm",
+      "boost_ms_range": [
+        0.001132695580385312,
+        0.0012466353724950772
+      ],
+      "dse_validity": "schedule_sensitive",
+      "dse_validity_reasons": [
+        "strong cross-CTA line contention"
+      ],
+      "knob_validity": {
+        "sm_count": false,
+        "l2_cache_bytes": false,
+        "dram_bw": false,
+        "carveout": false,
+        "registers": false,
+        "tensor_rate": true,
+        "clock_mhz": false,
+        "carveout_shared_bytes": false,
+        "grid_ctas": false,
+        "tensor_throughput_scale": true,
+        "dram_bw_scale": false,
+        "dynamic_shared_bytes": false,
+        "grid_ctas_override": false,
+        "l2_state": false,
+        "l2_bw_scale": false,
+        "max_regs_per_thread": false
+      },
+      "mode": "dynamic",
+      "is_static_fallback": false,
+      "confidence": "medium",
+      "unknown_dynamic_fields": [],
+      "unsupported_opcodes": {},
+      "pred_l1_sectors": 136192.0,
+      "pred_l2_bytes": 4237338.666666666,
+      "pred_dram_bytes": 1.9663411546846066,
+      "pred_l2_hit_rate": 1.0,
+      "pred_l2_read_bytes": 2140186.6666666665,
+      "pred_l2_write_bytes": 2097152.0,
+      "pred_dram_read_bytes": 0.0,
+      "pred_dram_write_bytes": 1.9663411546846066,
+      "l1_capacity": 97280,
+      "l1_hit_rate": 0.05343023475241546,
+      "working_set_bytes": 4195200.0,
+      "concurrent_working_set_bytes": 4195200.0,
+      "warp_requests": {
+        "global_read": 12288.0,
+        "global_write": 8192.0,
+        "local_read": 0,
+        "local_write": 0,
+        "ldgsts": 0,
+        "tex": 0,
+        "atomg": 0,
+        "redg": 0,
+        "shared": 32768.0,
+        "const": 3072.0,
+        "atoms": 0
+      },
+      "pred_warp_insts": 490496.0,
+      "pred_active_blocks_per_sm": 3,
+      "pred_active_warps_per_sm": 48,
+      "component_cycles": {
+        "compute": 1916.0,
+        "issue": 1916.0,
+        "tensor": 0.0,
+        "fp64": 0.0,
+        "sfu": 192.0,
+        "lsu": 2538.3021875,
+        "lsu_shared": 1280.0,
+        "latency_exposed": 0.0,
+        "sync_bar": 165.4846875,
+        "sync_membar": 0.0,
+        "atomic_shared": 0.0,
+        "atomic_global": 0.0,
+        "l2_bw": 3160.2206692750206,
+        "dram_bw": 0.006223298126350434,
+        "tail_wave_loss": 0.0
+      },
+      "dominant_bottleneck": "l2_bw"
+    }
+  },
+  "blind12_04_cusparse_csr_spmv": {
+    "domain": "closed_modern",
+    "kernel_index": 0,
+    "kernel_count": 2,
+    "kernel_name": "void cusparse::(anonymous namespace)::csr_partition_kernel<int, int>(int const*, int, int, int, int, long, int*, int)",
+    "window_kernels": [
+      "void cusparse::(anonymous namespace)::csr_partition_kernel<int, int>(int const*, int, int, int, int, long, int*, int)",
+      "void cusparse::csrmv_v3_kernel<std::integral_constant<bool, false>, int, int, float, float, float, float, void>(cusparse::KernelCoeffs<float>, int const*, int const*, int const*, float const*, int, int, int, float const*, float*, int*, float*)"
+    ],
+    "launch": {
+      "block_dim": [
+        256,
+        1,
+        1
+      ],
+      "dynamic_shared_bytes": 0,
+      "grid_dim": [
+        3,
+        1,
+        1
+      ]
+    },
+    "spin_loops": [],
+    "persistent_queue_loops": [],
+    "v9_2": {
+      "status": "ok",
+      "predicted_cycles": 4109.603477232673,
+      "predicted_ms": 0.001623906580839318,
+      "clock_mhz": 2530.68958875,
+      "l2_state": "warm",
+      "boost_ms_range": [
+        0.0014729761567142197,
+        0.0016211453559103247
+      ],
+      "dse_validity": "reusable",
+      "dse_validity_reasons": [],
+      "knob_validity": {
+        "sm_count": true,
+        "l2_cache_bytes": true,
+        "dram_bw": true,
+        "carveout": true,
+        "registers": true,
+        "tensor_rate": true,
+        "clock_mhz": true,
+        "carveout_shared_bytes": true,
+        "grid_ctas": true,
+        "tensor_throughput_scale": true,
+        "dram_bw_scale": true,
+        "dynamic_shared_bytes": true,
+        "grid_ctas_override": true,
+        "l2_state": true,
+        "l2_bw_scale": true,
+        "max_regs_per_thread": true
+      },
+      "mode": "dynamic",
+      "is_static_fallback": false,
+      "confidence": "high",
+      "unknown_dynamic_fields": [],
+      "unsupported_opcodes": {},
+      "pred_l1_sectors": 4711.842105263157,
+      "pred_l2_bytes": 91329.80451127817,
+      "pred_dram_bytes": 2.6736949438597316e-06,
+      "pred_l2_hit_rate": 1.0,
+      "pred_l2_read_bytes": 88870.85714285712,
+      "pred_l2_write_bytes": 2458.9473684210525,
+      "pred_dram_read_bytes": 0.0,
+      "pred_dram_write_bytes": 2.6736949438597316e-06,
+      "l1_capacity": 130048,
+      "l1_hit_rate": 0.40081676683618433,
+      "working_set_bytes": 207359.99999999997,
+      "concurrent_working_set_bytes": 207359.99999999997,
+      "warp_requests": {
+        "global_read": 305.0,
+        "global_write": 20.0,
+        "local_read": 0,
+        "local_write": 0,
+        "ldgsts": 0,
+        "tex": 0,
+        "atomg": 0,
+        "redg": 0,
+        "shared": 0,
+        "const": 80.99999999999999,
+        "atoms": 0
+      },
+      "pred_warp_insts": 4923.0,
+      "pred_active_blocks_per_sm": 6,
+      "pred_active_warps_per_sm": 48,
+      "component_cycles": {
+        "compute": 548.8605565479342,
+        "issue": 405.0833333333333,
+        "tensor": 0.0,
+        "fp64": 0.0,
+        "sfu": 0.0,
+        "lsu": 1645.2116471354166,
+        "lsu_shared": 0.0,
+        "latency_exposed": 1615.8421759491175,
+        "sync_bar": 0.0,
+        "sync_membar": 0.0,
+        "atomic_shared": 0.0,
+        "atomic_global": 0.0,
+        "l2_bw": 50.952026728328434,
+        "dram_bw": 8.46201112910326e-09,
+        "tail_wave_loss": 848.5496541481389
+      },
+      "dominant_bottleneck": "lsu"
+    }
+  },
+  "blind12_05_cutlass_tf32_gemm": {
+    "domain": "closed_modern",
+    "kernel_index": 0,
+    "kernel_count": 1,
+    "kernel_name": "_ZN7cutlass6KernelINS_4gemm6kernel4GemmINS1_11threadblock13MmaMultistageINS1_9GemmShapeILi128ELi128ELi16EEENS_9transform11threadblock28PredicatedTileAccessIteratorINS_11MatrixShapeILi128ELi16EEEfNS_6layout8RowMajorELi1ENS8_29PitchLinearWarpRakedThreadMapINS_16PitchLinearShapeILi16ELi128EEELi128ENSG_ILi4ELi8EEELi4EEENS_5ArrayIfLi4ELb1EEELb0ENSD_9NoPermuteEEENS9_25RegularTileAccessIteratorISC_fNSD_37RowMajorTensorOpMultiplicandCrosswiseILi32ELi16EEELi0ESJ_Li16EEELNS_4arch14CacheOperation4KindE1ENSA_INSB_ILi16ELi128EEEfNSD_11ColumnMajorELi0ESJ_SL_Lb0ESM_EENSO_ISV_fNSD_40ColumnMajorTensorOpMultiplicandCrosswiseILi32ELi16EEELi1ESJ_Li16EEELSU_1EfSE_NS4_9MmaPolicyINS1_4warp18MmaTensorOpFastF32INS6_ILi64ELi64ELi16EEEfSQ_fSZ_fSE_NS12_17MmaTensorOpPolicyINSS_3MmaINS6_ILi16ELi8ELi8EEELi32ENS_10tfloat32_tESE_S18_SW_fSE_NSS_13OpMultiplyAddEEENSB_ILi1ELi1EEEEELi1ELb0EbEENSB_ILi0ELi0EEES1E_Li1EEELi3ELNS1_23SharedMemoryClearOptionE0EbEENS_8epilogue11threadblock8EpilogueIS7_S1D_Li1ENS1J_22PredicatedTileIteratorINS1J_26OutputTileOptimalThreadMapINS1J_15OutputTileShapeILi128ELi8ELi2ELi1ELi1EEENS1N_ILi1ELi8ELi1ELi1ELi8EEELi128ELi4ELi32EEEfLb0ESM_Lb0EEENS1I_4warp24FragmentIteratorTensorOpIS14_S17_fSL_SE_EENS1S_20TileIteratorTensorOpIS14_S17_fSE_EENS1J_18SharedLoadIteratorINS1Q_18CompactedThreadMapEfLi16EEENS1I_6thread17LinearCombinationIfLi4EffLNS20_9ScaleType4KindE0ELNS_15FloatRoundStyleE2EfEENSB_ILi0ELi8EEELi2ELi1EEENS4_30GemmIdentityThreadblockSwizzleILi1EEELb0EEEEEvNT_6ParamsE",
+    "window_kernels": [
+      "_ZN7cutlass6KernelINS_4gemm6kernel4GemmINS1_11threadblock13MmaMultistageINS1_9GemmShapeILi128ELi128ELi16EEENS_9transform11threadblock28PredicatedTileAccessIteratorINS_11MatrixShapeILi128ELi16EEEfNS_6layout8RowMajorELi1ENS8_29PitchLinearWarpRakedThreadMapINS_16PitchLinearShapeILi16ELi128EEELi128ENSG_ILi4ELi8EEELi4EEENS_5ArrayIfLi4ELb1EEELb0ENSD_9NoPermuteEEENS9_25RegularTileAccessIteratorISC_fNSD_37RowMajorTensorOpMultiplicandCrosswiseILi32ELi16EEELi0ESJ_Li16EEELNS_4arch14CacheOperation4KindE1ENSA_INSB_ILi16ELi128EEEfNSD_11ColumnMajorELi0ESJ_SL_Lb0ESM_EENSO_ISV_fNSD_40ColumnMajorTensorOpMultiplicandCrosswiseILi32ELi16EEELi1ESJ_Li16EEELSU_1EfSE_NS4_9MmaPolicyINS1_4warp18MmaTensorOpFastF32INS6_ILi64ELi64ELi16EEEfSQ_fSZ_fSE_NS12_17MmaTensorOpPolicyINSS_3MmaINS6_ILi16ELi8ELi8EEELi32ENS_10tfloat32_tESE_S18_SW_fSE_NSS_13OpMultiplyAddEEENSB_ILi1ELi1EEEEELi1ELb0EbEENSB_ILi0ELi0EEES1E_Li1EEELi3ELNS1_23SharedMemoryClearOptionE0EbEENS_8epilogue11threadblock8EpilogueIS7_S1D_Li1ENS1J_22PredicatedTileIteratorINS1J_26OutputTileOptimalThreadMapINS1J_15OutputTileShapeILi128ELi8ELi2ELi1ELi1EEENS1N_ILi1ELi8ELi1ELi1ELi8EEELi128ELi4ELi32EEEfLb0ESM_Lb0EEENS1I_4warp24FragmentIteratorTensorOpIS14_S17_fSL_SE_EENS1S_20TileIteratorTensorOpIS14_S17_fSE_EENS1J_18SharedLoadIteratorINS1Q_18CompactedThreadMapEfLi16EEENS1I_6thread17LinearCombinationIfLi4EffLNS20_9ScaleType4KindE0ELNS_15FloatRoundStyleE2EfEENSB_ILi0ELi8EEELi2ELi1EEENS4_30GemmIdentityThreadblockSwizzleILi1EEELb0EEEEEvNT_6ParamsE"
+    ],
+    "launch": {
+      "block_dim": [
+        128,
+        1,
+        1
+      ],
+      "dynamic_shared_bytes": 49152,
+      "grid_dim": [
+        16,
+        16,
+        1
+      ]
+    },
+    "spin_loops": [],
+    "persistent_queue_loops": [],
+    "v9_2": {
+      "status": "ok",
+      "predicted_cycles": 42993508.352512605,
+      "predicted_ms": 16.988851000785388,
+      "clock_mhz": 2530.68958875,
+      "l2_state": "warm",
+      "boost_ms_range": [
+        15.40985962455649,
+        16.959963847145012
+      ],
+      "dse_validity": "reusable",
+      "dse_validity_reasons": [],
+      "knob_validity": {
+        "sm_count": true,
+        "l2_cache_bytes": true,
+        "dram_bw": true,
+        "carveout": true,
+        "registers": true,
+        "tensor_rate": true,
+        "clock_mhz": true,
+        "carveout_shared_bytes": true,
+        "grid_ctas": true,
+        "tensor_throughput_scale": true,
+        "dram_bw_scale": true,
+        "dynamic_shared_bytes": true,
+        "grid_ctas_override": true,
+        "l2_state": true,
+        "l2_bw_scale": true,
+        "max_regs_per_thread": true
+      },
+      "mode": "dynamic",
+      "is_static_fallback": false,
+      "confidence": "high",
+      "unknown_dynamic_fields": [],
+      "unsupported_opcodes": {},
+      "pred_l1_sectors": 174658913.51766545,
+      "pred_l2_bytes": 4708266930.583372,
+      "pred_dram_bytes": 87985771.43778203,
+      "pred_l2_hit_rate": 1.0,
+      "pred_l2_read_bytes": 2256212965.1833687,
+      "pred_l2_write_bytes": 2452053965.400003,
+      "pred_dram_read_bytes": 0.0,
+      "pred_dram_write_bytes": 87985771.43778203,
+      "l1_capacity": 30720,
+      "l1_hit_rate": 0.0,
+      "working_set_bytes": 29267579.19838347,
+      "concurrent_working_set_bytes": 29267579.19838347,
+      "warp_requests": {
+        "global_read": 0.0,
+        "global_write": 32768.0,
+        "local_read": 19005440.0,
+        "local_write": 18891776.0,
+        "ldgsts": 1048576.0,
+        "tex": 0,
+        "atomg": 0,
+        "redg": 0,
+        "shared": 2203648.0,
+        "const": 2048.0,
+        "atoms": 0
+      },
+      "pred_warp_insts": 145311744.0,
+      "pred_active_blocks_per_sm": 2,
+      "pred_active_warps_per_sm": 8,
+      "component_cycles": {
+        "compute": 1628050.4746425538,
+        "issue": 279150.0,
+        "tensor": 1628050.4746425538,
+        "fp64": 0.0,
+        "sfu": 0.0,
+        "lsu": 42987468.161418855,
+        "lsu_shared": 68864.0,
+        "latency_exposed": 0.0,
+        "sync_bar": 6040.191093750001,
+        "sync_membar": 0.0,
+        "atomic_shared": 0.0,
+        "atomic_global": 0.0,
+        "l2_bw": 3567813.8619209165,
+        "dram_bw": 278467.28693529946,
+        "tail_wave_loss": 0.0
+      },
+      "dominant_bottleneck": "lsu"
+    }
+  },
+  "blind12_06_triton_fused_rope": {
+    "domain": "closed_modern",
+    "kernel_index": 0,
+    "kernel_count": 1,
+    "kernel_name": "blind12_06_triton_fused_rope",
+    "window_kernels": [
+      "blind12_06_triton_fused_rope"
+    ],
+    "launch": {
+      "block_dim": [
+        128,
+        1,
+        1
+      ],
+      "dynamic_shared_bytes": 0,
+      "grid_dim": [
+        131072,
+        1,
+        1
+      ]
+    },
+    "spin_loops": [],
+    "persistent_queue_loops": [],
+    "v9_2": {
+      "status": "ok",
+      "predicted_cycles": 3894706.627599211,
+      "predicted_ms": 1.5389902597745893,
+      "clock_mhz": 2530.68958875,
+      "l2_state": "warm",
+      "boost_ms_range": [
+        1.3959521962721186,
+        1.5363734231160595
+      ],
+      "dse_validity": "reusable",
+      "dse_validity_reasons": [],
+      "knob_validity": {
+        "sm_count": true,
+        "l2_cache_bytes": true,
+        "dram_bw": true,
+        "carveout": true,
+        "registers": true,
+        "tensor_rate": true,
+        "clock_mhz": true,
+        "carveout_shared_bytes": true,
+        "grid_ctas": true,
+        "tensor_throughput_scale": true,
+        "dram_bw_scale": true,
+        "dynamic_shared_bytes": true,
+        "grid_ctas_override": true,
+        "l2_state": true,
+        "l2_bw_scale": true,
+        "max_regs_per_thread": true
+      },
+      "mode": "dynamic",
+      "is_static_fallback": false,
+      "confidence": "high",
+      "unknown_dynamic_fields": [],
+      "unsupported_opcodes": {},
+      "pred_l1_sectors": 50331648.0,
+      "pred_l2_bytes": 1610612736.0,
+      "pred_dram_bytes": 1350565888.0,
+      "pred_l2_hit_rate": 0.49479166666666663,
+      "pred_l2_read_bytes": 1073741824.0,
+      "pred_l2_write_bytes": 536870912.0,
+      "pred_dram_read_bytes": 813694976.0,
+      "pred_dram_write_bytes": 536870912.0,
+      "l1_capacity": 118784,
+      "l1_hit_rate": 0.0,
+      "working_set_bytes": 1350565888.0,
+      "concurrent_working_set_bytes": 18874368.0,
+      "warp_requests": {
+        "global_read": 3145728.0,
+        "global_write": 2097152.0,
+        "local_read": 0,
+        "local_write": 0,
+        "ldgsts": 0,
+        "tex": 0,
+        "atomg": 0,
+        "redg": 0,
+        "shared": 0,
+        "const": 524288.0,
+        "atoms": 0
+      },
+      "pred_warp_insts": 55574528.0,
+      "pred_active_blocks_per_sm": 12,
+      "pred_active_warps_per_sm": 48,
+      "component_cycles": {
+        "compute": 108544.0,
+        "issue": 108544.0,
+        "tensor": 0.0,
+        "fp64": 0.0,
+        "sfu": 65536.0,
+        "lsu": 112495.12,
+        "lsu_shared": 0.0,
+        "latency_exposed": 298814.6571848997,
+        "sync_bar": 0.0,
+        "sync_membar": 0.0,
+        "atomic_shared": 0.0,
+        "atomic_global": 0.0,
+        "l2_bw": 1076056.412177963,
+        "dram_bw": 3894706.6275992105,
+        "tail_wave_loss": 4.656612873077393e-10
+      },
+      "dominant_bottleneck": "dram_bw"
+    }
+  },
+  "blind12_07_triton_fused_swiglu": {
+    "domain": "closed_modern",
+    "kernel_index": 0,
+    "kernel_count": 1,
+    "kernel_name": "blind12_07_triton_fused_swiglu",
+    "window_kernels": [
+      "blind12_07_triton_fused_swiglu"
+    ],
+    "launch": {
+      "block_dim": [
+        128,
+        1,
+        1
+      ],
+      "dynamic_shared_bytes": 0,
+      "grid_dim": [
+        65536,
+        1,
+        1
+      ]
+    },
+    "spin_loops": [],
+    "persistent_queue_loops": [],
+    "v9_2": {
+      "status": "ok",
+      "predicted_cycles": 574547.4374397434,
+      "predicted_ms": 0.22703196788490104,
+      "clock_mhz": 2530.68958875,
+      "l2_state": "warm",
+      "boost_ms_range": [
+        0.20593098116119837,
+        0.22664593192889287
+      ],
+      "dse_validity": "reusable",
+      "dse_validity_reasons": [],
+      "knob_validity": {
+        "sm_count": true,
+        "l2_cache_bytes": true,
+        "dram_bw": true,
+        "carveout": true,
+        "registers": true,
+        "tensor_rate": true,
+        "clock_mhz": true,
+        "carveout_shared_bytes": true,
+        "grid_ctas": true,
+        "tensor_throughput_scale": true,
+        "dram_bw_scale": true,
+        "dynamic_shared_bytes": true,
+        "grid_ctas_override": true,
+        "l2_state": true,
+        "l2_bw_scale": true,
+        "max_regs_per_thread": true
+      },
+      "mode": "dynamic",
+      "is_static_fallback": false,
+      "confidence": "high",
+      "unknown_dynamic_fields": [],
+      "unsupported_opcodes": {},
+      "pred_l1_sectors": 6291456.0,
+      "pred_l2_bytes": 201326592.0,
+      "pred_dram_bytes": 201326592.0,
+      "pred_l2_hit_rate": 0.33333333333333337,
+      "pred_l2_read_bytes": 134217728.0,
+      "pred_l2_write_bytes": 67108864.0,
+      "pred_dram_read_bytes": 134217728.0,
+      "pred_dram_write_bytes": 67108864.0,
+      "l1_capacity": 118784,
+      "l1_hit_rate": 0.0,
+      "working_set_bytes": 201326592.0,
+      "concurrent_working_set_bytes": 4718592.0,
+      "warp_requests": {
+        "global_read": 524288.0,
+        "global_write": 262144.0,
+        "local_read": 0,
+        "local_write": 0,
+        "ldgsts": 0,
+        "tex": 0,
+        "atomg": 0,
+        "redg": 0,
+        "shared": 0,
+        "const": 262144.0,
+        "atoms": 0
+      },
+      "pred_warp_insts": 31981568.0,
+      "pred_active_blocks_per_sm": 12,
+      "pred_active_warps_per_sm": 48,
+      "component_cycles": {
+        "compute": 62464.00242673752,
+        "issue": 62464.0,
+        "tensor": 0.0,
+        "fp64": 0.0,
+        "sfu": 40960.0,
+        "lsu": 19383.56,
+        "lsu_shared": 0.0,
+        "latency_exposed": 19345.2391761294,
+        "sync_bar": 0.0,
+        "sync_membar": 0.0,
+        "atomic_shared": 0.0,
+        "atomic_global": 0.0,
+        "l2_bw": 134507.05152224537,
+        "dram_bw": 574547.4374397434,
+        "tail_wave_loss": 0.0
+      },
+      "dominant_bottleneck": "dram_bw"
+    }
+  },
+  "blind12_08_radix_scatter_pass": {
+    "domain": "mainstream",
+    "kernel_index": 0,
+    "kernel_count": 1,
+    "kernel_name": "blind12_08_radix_scatter_pass",
+    "window_kernels": [
+      "blind12_08_radix_scatter_pass"
+    ],
+    "launch": {
+      "block_dim": [
+        256,
+        1,
+        1
+      ],
+      "dynamic_shared_bytes": 0,
+      "grid_dim": [
+        4096,
+        1,
+        1
+      ]
+    },
+    "spin_loops": [],
+    "persistent_queue_loops": [],
+    "v9_2": {
+      "status": "ok",
+      "predicted_cycles": 42829.74839593553,
+      "predicted_ms": 0.016924141382780457,
+      "clock_mhz": 2530.68958875,
+      "l2_state": "warm",
+      "boost_ms_range": [
+        0.01535116429961847,
+        0.01689536425875169
+      ],
+      "dse_validity": "reusable",
+      "dse_validity_reasons": [],
+      "knob_validity": {
+        "sm_count": true,
+        "l2_cache_bytes": true,
+        "dram_bw": true,
+        "carveout": true,
+        "registers": true,
+        "tensor_rate": true,
+        "clock_mhz": true,
+        "carveout_shared_bytes": true,
+        "grid_ctas": true,
+        "tensor_throughput_scale": true,
+        "dram_bw_scale": true,
+        "dynamic_shared_bytes": true,
+        "grid_ctas_override": true,
+        "l2_state": true,
+        "l2_bw_scale": true,
+        "max_regs_per_thread": true
+      },
+      "mode": "dynamic",
+      "is_static_fallback": false,
+      "confidence": "high",
+      "unknown_dynamic_fields": [],
+      "unsupported_opcodes": {},
+      "pred_l1_sectors": 1453100.8823529412,
+      "pred_l2_bytes": 46499228.23529412,
+      "pred_dram_bytes": 147.40049081886335,
+      "pred_l2_hit_rate": 1.0,
+      "pred_l2_read_bytes": 8388608.0,
+      "pred_l2_write_bytes": 38110620.23529412,
+      "pred_dram_read_bytes": 0.0,
+      "pred_dram_write_bytes": 147.40049081886335,
+      "l1_capacity": 118784,
+      "l1_hit_rate": 0.0,
+      "working_set_bytes": 17039360.0,
+      "concurrent_working_set_bytes": 3194880.0,
+      "warp_requests": {
+        "global_read": 65536.0,
+        "global_write": 77824.0,
+        "local_read": 0,
+        "local_write": 0,
+        "ldgsts": 0,
+        "tex": 0,
+        "atomg": 0,
+        "redg": 0,
+        "shared": 466944.0,
+        "const": 32768.0,
+        "atoms": 0
+      },
+      "pred_warp_insts": 2584576.0,
+      "pred_active_blocks_per_sm": 6,
+      "pred_active_warps_per_sm": 48,
+      "component_cycles": {
+        "compute": 5032.0,
+        "issue": 5032.0,
+        "tensor": 0.0,
+        "fp64": 0.0,
+        "sfu": 0.0,
+        "lsu": 12824.30161764706,
+        "lsu_shared": 3648.0,
+        "latency_exposed": 0.0,
+        "sync_bar": 1032.8480498776491,
+        "sync_membar": 0.0,
+        "atomic_shared": 0.0,
+        "atomic_global": 0.0,
+        "l2_bw": 42829.74839593553,
+        "dram_bw": 0.46650968787931446,
+        "tail_wave_loss": 0.0
+      },
+      "dominant_bottleneck": "l2_bw"
+    }
+  },
+  "blind12_09_stream_compaction": {
+    "domain": "mainstream",
+    "kernel_index": 0,
+    "kernel_count": 1,
+    "kernel_name": "blind12_09_stream_compaction",
+    "window_kernels": [
+      "blind12_09_stream_compaction"
+    ],
+    "launch": {
+      "block_dim": [
+        256,
+        1,
+        1
+      ],
+      "dynamic_shared_bytes": 0,
+      "grid_dim": [
+        4096,
+        1,
+        1
+      ]
+    },
+    "spin_loops": [],
+    "persistent_queue_loops": [],
+    "v9_2": {
+      "status": "ok",
+      "predicted_cycles": 14527.930036101046,
+      "predicted_ms": 0.005740700124062597,
+      "clock_mhz": 2530.68958875,
+      "l2_state": "warm",
+      "boost_ms_range": [
+        0.0052071433821150705,
+        0.005730938870256823
+      ],
+      "dse_validity": "reusable",
+      "dse_validity_reasons": [],
+      "knob_validity": {
+        "sm_count": true,
+        "l2_cache_bytes": true,
+        "dram_bw": true,
+        "carveout": true,
+        "registers": true,
+        "tensor_rate": true,
+        "clock_mhz": true,
+        "carveout_shared_bytes": true,
+        "grid_ctas": true,
+        "tensor_throughput_scale": true,
+        "dram_bw_scale": true,
+        "dynamic_shared_bytes": true,
+        "grid_ctas_override": true,
+        "l2_state": true,
+        "l2_bw_scale": true,
+        "max_regs_per_thread": true
+      },
+      "mode": "dynamic",
+      "is_static_fallback": false,
+      "confidence": "high",
+      "unknown_dynamic_fields": [],
+      "unsupported_opcodes": {},
+      "pred_l1_sectors": 835090.0,
+      "pred_l2_bytes": 18334272.0,
+      "pred_dram_bytes": 20.164744553739173,
+      "pred_l2_hit_rate": 1.0,
+      "pred_l2_read_bytes": 8388608.0,
+      "pred_l2_write_bytes": 9945664.0,
+      "pred_dram_read_bytes": 0.0,
+      "pred_dram_write_bytes": 20.164744553739173,
+      "l1_capacity": 118784,
+      "l1_hit_rate": 0.5,
+      "working_set_bytes": 12923426.300653595,
+      "concurrent_working_set_bytes": 2417664.0,
+      "warp_requests": {
+        "global_read": 65536.0,
+        "global_write": 69632.0,
+        "local_read": 0,
+        "local_write": 0,
+        "ldgsts": 0,
+        "tex": 0,
+        "atomg": 0,
+        "redg": 0,
+        "shared": 827392.0,
+        "const": 32768.0,
+        "atoms": 0
+      },
+      "pred_warp_insts": 3031040.0,
+      "pred_active_blocks_per_sm": 6,
+      "pred_active_warps_per_sm": 48,
+      "component_cycles": {
+        "compute": 5920.0,
+        "issue": 5920.0,
+        "tensor": 0.0,
+        "fp64": 0.0,
+        "sfu": 0.0,
+        "lsu": 9333.03875,
+        "lsu_shared": 6464.0,
+        "latency_exposed": 0.0,
+        "sync_bar": 4000.2093858506946,
+        "sync_membar": 0.0,
+        "atomic_shared": 0.0,
+        "atomic_global": 0.0,
+        "l2_bw": 14074.214244670977,
+        "dram_bw": 0.063819656472454,
+        "tail_wave_loss": 453.71579143006966
+      },
+      "dominant_bottleneck": "l2_bw"
+    }
+  },
+  "blind12_10_pagerank_scatter_add": {
+    "domain": "hard_irregular",
+    "kernel_index": 0,
+    "kernel_count": 1,
+    "kernel_name": "blind12_10_pagerank_scatter_add",
+    "window_kernels": [
+      "blind12_10_pagerank_scatter_add"
+    ],
+    "launch": {
+      "block_dim": [
+        256,
+        1,
+        1
+      ],
+      "dynamic_shared_bytes": 0,
+      "grid_dim": [
+        4096,
+        1,
+        1
+      ]
+    },
+    "spin_loops": [],
+    "persistent_queue_loops": [],
+    "v9_2": {
+      "status": "ok",
+      "predicted_cycles": 41760.6402479699,
+      "predicted_ms": 0.016501684139221914,
+      "clock_mhz": 2530.68958875,
+      "l2_state": "warm",
+      "boost_ms_range": [
+        0.014967971415042976,
+        0.016473625344366825
+      ],
+      "dse_validity": "schedule_sensitive",
+      "dse_validity_reasons": [
+        "strong cross-CTA line contention"
+      ],
+      "knob_validity": {
+        "sm_count": false,
+        "l2_cache_bytes": false,
+        "dram_bw": false,
+        "carveout": false,
+        "registers": false,
+        "tensor_rate": true,
+        "clock_mhz": false,
+        "carveout_shared_bytes": false,
+        "grid_ctas": false,
+        "tensor_throughput_scale": true,
+        "dram_bw_scale": false,
+        "dynamic_shared_bytes": false,
+        "grid_ctas_override": false,
+        "l2_state": false,
+        "l2_bw_scale": false,
+        "max_regs_per_thread": false
+      },
+      "mode": "dynamic",
+      "is_static_fallback": false,
+      "confidence": "medium",
+      "unknown_dynamic_fields": [],
+      "unsupported_opcodes": {},
+      "pred_l1_sectors": 327680.0,
+      "pred_l2_bytes": 75939584.0,
+      "pred_dram_bytes": 0.0,
+      "pred_l2_hit_rate": 1.0,
+      "pred_l2_read_bytes": 8912896.0,
+      "pred_l2_write_bytes": 0.0,
+      "pred_dram_read_bytes": 0.0,
+      "pred_dram_write_bytes": 0.0,
+      "l1_capacity": 124928,
+      "l1_hit_rate": 0.15000000000000002,
+      "working_set_bytes": 42450946.343249425,
+      "concurrent_working_set_bytes": 13833216.0,
+      "warp_requests": {
+        "global_read": 131072.0,
+        "global_write": 0,
+        "local_read": 0,
+        "local_write": 0,
+        "ldgsts": 0,
+        "tex": 0,
+        "atomg": 0,
+        "redg": 65536.0,
+        "shared": 0,
+        "const": 32768.0,
+        "atoms": 0
+      },
+      "pred_warp_insts": 884736.0,
+      "pred_active_blocks_per_sm": 6,
+      "pred_active_warps_per_sm": 48,
+      "component_cycles": {
+        "compute": 1728.0000000000002,
+        "issue": 1728.0,
+        "tensor": 0.0,
+        "fp64": 0.0,
+        "sfu": 0.0,
+        "lsu": 18188.8903125,
+        "lsu_shared": 0.0,
+        "latency_exposed": 0.0,
+        "sync_bar": 0.0,
+        "sync_membar": 0.0,
+        "atomic_shared": 0.0,
+        "atomic_global": 36478.49827740508,
+        "l2_bw": 41760.6402479699,
+        "dram_bw": 0.0,
+        "tail_wave_loss": 0.0
+      },
+      "dominant_bottleneck": "l2_bw"
+    }
+  },
+  "blind12_11_conv3d_highreg": {
+    "domain": "mainstream",
+    "kernel_index": 0,
+    "kernel_count": 1,
+    "kernel_name": "blind12_11_conv3d_highreg",
+    "window_kernels": [
+      "blind12_11_conv3d_highreg"
+    ],
+    "launch": {
+      "block_dim": [
+        8,
+        8,
+        1
+      ],
+      "dynamic_shared_bytes": 0,
+      "grid_dim": [
+        8,
+        8,
+        64
+      ]
+    },
+    "spin_loops": [],
+    "persistent_queue_loops": [],
+    "v9_2": {
+      "status": "ok",
+      "predicted_cycles": 7970.360170096347,
+      "predicted_ms": 0.0031494815506129294,
+      "clock_mhz": 2530.68958875,
+      "l2_state": "warm",
+      "boost_ms_range": [
+        0.0028567599175972572,
+        0.0031441262998407682
+      ],
+      "dse_validity": "reusable",
+      "dse_validity_reasons": [],
+      "knob_validity": {
+        "sm_count": true,
+        "l2_cache_bytes": true,
+        "dram_bw": true,
+        "carveout": true,
+        "registers": true,
+        "tensor_rate": true,
+        "clock_mhz": true,
+        "carveout_shared_bytes": true,
+        "grid_ctas": true,
+        "tensor_throughput_scale": true,
+        "dram_bw_scale": true,
+        "dynamic_shared_bytes": true,
+        "grid_ctas_override": true,
+        "l2_state": true,
+        "l2_bw_scale": true,
+        "max_regs_per_thread": true
+      },
+      "mode": "dynamic",
+      "is_static_fallback": false,
+      "confidence": "high",
+      "unknown_dynamic_fields": [],
+      "unsupported_opcodes": {},
+      "pred_l1_sectors": 770048.0,
+      "pred_l2_bytes": 10485760.0,
+      "pred_dram_bytes": 0.49158528867115164,
+      "pred_l2_hit_rate": 1.0,
+      "pred_l2_read_bytes": 9437184.0,
+      "pred_l2_write_bytes": 1048576.0,
+      "pred_dram_read_bytes": 0.0,
+      "pred_dram_write_bytes": 0.49158528867115164,
+      "l1_capacity": 106496,
+      "l1_hit_rate": 0.6,
+      "working_set_bytes": 4194304.0,
+      "concurrent_working_set_bytes": 3145728.0,
+      "warp_requests": {
+        "global_read": 221184.0,
+        "global_write": 8192.0,
+        "local_read": 0,
+        "local_write": 0,
+        "ldgsts": 0,
+        "tex": 0,
+        "atomg": 0,
+        "redg": 0,
+        "shared": 0,
+        "const": 8192.0,
+        "atoms": 0
+      },
+      "pred_warp_insts": 2351104.0,
+      "pred_active_blocks_per_sm": 24,
+      "pred_active_warps_per_sm": 48,
+      "component_cycles": {
+        "compute": 4641.711234867293,
+        "issue": 4560.0,
+        "tensor": 0.0,
+        "fp64": 0.0,
+        "sfu": 0.0,
+        "lsu": 4509.73625,
+        "lsu_shared": 0.0,
+        "latency_exposed": 3135.244300442918,
+        "sync_bar": 0.0,
+        "sync_membar": 0.0,
+        "atomic_shared": 0.0,
+        "atomic_global": 0.0,
+        "l2_bw": 6089.481851890087,
+        "dram_bw": 0.0015558245315876085,
+        "tail_wave_loss": 193.40463478613674
+      },
+      "dominant_bottleneck": "l2_bw"
+    }
+  },
+  "blind12_12_fp64_sfu_rk4": {
+    "domain": "hard_irregular",
+    "kernel_index": 0,
+    "kernel_count": 1,
+    "kernel_name": "blind12_12_fp64_sfu_rk4",
+    "window_kernels": [
+      "blind12_12_fp64_sfu_rk4"
+    ],
+    "launch": {
+      "block_dim": [
+        256,
+        1,
+        1
+      ],
+      "dynamic_shared_bytes": 0,
+      "grid_dim": [
+        2048,
+        1,
+        1
+      ]
+    },
+    "spin_loops": [],
+    "persistent_queue_loops": [],
+    "v9_2": {
+      "status": "ok",
+      "predicted_cycles": 2017990.4799306663,
+      "predicted_ms": 0.7974073505109038,
+      "clock_mhz": 2530.68958875,
+      "l2_state": "warm",
+      "boost_ms_range": [
+        0.7232940788281959,
+        0.7960514713730439
+      ],
+      "dse_validity": "reusable",
+      "dse_validity_reasons": [],
+      "knob_validity": {
+        "sm_count": true,
+        "l2_cache_bytes": true,
+        "dram_bw": true,
+        "carveout": true,
+        "registers": true,
+        "tensor_rate": true,
+        "clock_mhz": true,
+        "carveout_shared_bytes": true,
+        "grid_ctas": true,
+        "tensor_throughput_scale": true,
+        "dram_bw_scale": true,
+        "dynamic_shared_bytes": true,
+        "grid_ctas_override": true,
+        "l2_state": true,
+        "l2_bw_scale": true,
+        "max_regs_per_thread": true
+      },
+      "mode": "dynamic",
+      "is_static_fallback": false,
+      "confidence": "high",
+      "unknown_dynamic_fields": [],
+      "unsupported_opcodes": {},
+      "pred_l1_sectors": 262144.0,
+      "pred_l2_bytes": 8388608.0,
+      "pred_dram_bytes": 7.865364618738426,
+      "pred_l2_hit_rate": 1.0,
+      "pred_l2_read_bytes": 4194304.0,
+      "pred_l2_write_bytes": 4194304.0,
+      "pred_dram_read_bytes": 0.0,
+      "pred_dram_write_bytes": 7.865364618738426,
+      "l1_capacity": 124928,
+      "l1_hit_rate": 0.0,
+      "working_set_bytes": 8388608.0,
+      "concurrent_working_set_bytes": 3145728.0,
+      "warp_requests": {
+        "global_read": 16384.0,
+        "global_write": 16384.0,
+        "local_read": 0,
+        "local_write": 0,
+        "ldgsts": 0,
+        "tex": 0,
+        "atomg": 0,
+        "redg": 0,
+        "shared": 0,
+        "const": 16384.0,
+        "atoms": 0
+      },
+      "pred_warp_insts": 26066944.0,
+      "pred_active_blocks_per_sm": 6,
+      "pred_active_warps_per_sm": 48,
+      "component_cycles": {
+        "compute": 2017990.4799306663,
+        "issue": 50912.0,
+        "tensor": 0.0,
+        "fp64": 1966080.0,
+        "sfu": 49152.0,
+        "lsu": 955.4725000000001,
+        "lsu_shared": 0.0,
+        "latency_exposed": 0.0,
+        "sync_bar": 0.0,
+        "sync_membar": 0.0,
+        "atomic_shared": 0.0,
+        "atomic_global": 0.0,
+        "l2_bw": 6279.199497732198,
+        "dram_bw": 0.024893192505401736,
+        "tail_wave_loss": 0.0
+      },
+      "dominant_bottleneck": "compute"
+    }
+  },
+  "blind12_13_canary_persistent_queue": {
+    "domain": "refusal",
+    "kernel_index": 0,
+    "kernel_count": 1,
+    "kernel_name": "blind12_13_canary_persistent_queue",
+    "window_kernels": [
+      "blind12_13_canary_persistent_queue"
+    ],
+    "launch": {
+      "block_dim": [
+        256,
+        1,
+        1
+      ],
+      "dynamic_shared_bytes": 0,
+      "grid_dim": [
+        128,
+        1,
+        1
+      ]
+    },
+    "spin_loops": [],
+    "persistent_queue_loops": [
+      {
+        "header": 80,
+        "latch": 272,
+        "blocks": [
+          80,
+          112,
+          192,
+          272
+        ],
+        "is_spin_wait": false,
+        "is_persistent_queue": true
+      }
+    ],
+    "v9_2": {
+      "status": "unsupported",
+      "predicted_cycles": null,
+      "predicted_ms": null,
+      "clock_mhz": 2530.68958875,
+      "l2_state": "warm",
+      "boost_ms_range": null,
+      "dse_validity": "unsupported",
+      "dse_validity_reasons": [
+        "persistent queue loop in CFG",
+        "timing-sensitive loop accounts for >=5% of executed instructions",
+        "global atomic hotspot"
+      ],
+      "knob_validity": {
+        "sm_count": false,
+        "l2_cache_bytes": false,
+        "dram_bw": false,
+        "carveout": false,
+        "registers": false,
+        "tensor_rate": false,
+        "clock_mhz": false,
+        "carveout_shared_bytes": false,
+        "grid_ctas": false,
+        "tensor_throughput_scale": false,
+        "dram_bw_scale": false,
+        "dynamic_shared_bytes": false,
+        "grid_ctas_override": false,
+        "l2_state": false,
+        "l2_bw_scale": false,
+        "max_regs_per_thread": false
+      },
+      "mode": "dynamic",
+      "is_static_fallback": false,
+      "confidence": "low",
+      "unknown_dynamic_fields": [],
+      "unsupported_opcodes": {}
+    }
+  },
+  "blind12_14_canary_spinlock_mutex": {
+    "domain": "refusal",
+    "kernel_index": 0,
+    "kernel_count": 1,
+    "kernel_name": "blind12_14_canary_spinlock_mutex",
+    "window_kernels": [
+      "blind12_14_canary_spinlock_mutex"
+    ],
+    "launch": {
+      "block_dim": [
+        128,
+        1,
+        1
+      ],
+      "dynamic_shared_bytes": 0,
+      "grid_dim": [
+        256,
+        1,
+        1
+      ]
+    },
+    "spin_loops": [
+      {
+        "header": 1024,
+        "latch": 1024,
+        "blocks": [
+          1024
+        ],
+        "is_spin_wait": true
+      }
+    ],
+    "persistent_queue_loops": [],
+    "v9_2": {
+      "status": "unsupported",
+      "predicted_cycles": null,
+      "predicted_ms": null,
+      "clock_mhz": 2530.68958875,
+      "l2_state": "warm",
+      "boost_ms_range": null,
+      "dse_validity": "unsupported",
+      "dse_validity_reasons": [
+        "cross-CTA spin-lock / polling loop in CFG",
+        "timing-sensitive loop accounts for >=5% of executed instructions",
+        "global atomic hotspot"
+      ],
+      "knob_validity": {
+        "sm_count": false,
+        "l2_cache_bytes": false,
+        "dram_bw": false,
+        "carveout": false,
+        "registers": false,
+        "tensor_rate": false,
+        "clock_mhz": false,
+        "carveout_shared_bytes": false,
+        "grid_ctas": false,
+        "tensor_throughput_scale": false,
+        "dram_bw_scale": false,
+        "dynamic_shared_bytes": false,
+        "grid_ctas_override": false,
+        "l2_state": false,
+        "l2_bw_scale": false,
+        "max_regs_per_thread": false
+      },
+      "mode": "dynamic",
+      "is_static_fallback": false,
+      "confidence": "low",
+      "unknown_dynamic_fields": [],
+      "unsupported_opcodes": {}
+    }
+  }
+}

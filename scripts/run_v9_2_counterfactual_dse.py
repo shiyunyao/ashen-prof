@@ -80,7 +80,7 @@ def main():
     lines = ['# Phase 3 Counterfactual DSE v9.2', '', output['measurement_scope'], '']
     for family, data in output['families'].items():
         lines += [f"## {family.replace('_', ' ').title()}", '', f"Base Stage 1 summary: `{data['base']}`.", '',
-            '| Variant | Pred cycles | NCU cycles | Abs Err % | Pred Δcyc | NCU Δcyc | Dir Match | Pred DRAM B | NCU DRAM B | Pred L2 B | NCU L2 B | Bottleneck |',
+            '| Variant | Pred cycles | NCU cycles | Signed Err % | Pred Δcyc | NCU Δcyc | Dir Match | Pred DRAM B | NCU DRAM B | Pred L2 B | NCU L2 B | Bottleneck |',
             '|---|---:|---:|---:|---:|---:|:---:|---:|---:|---:|---:|---|']
         baseline = data['rows'][0]
         for row in data['rows']:
@@ -108,7 +108,7 @@ def main():
     carve_ncu = [r['measured_ncu']['dram_read_bytes']+r['measured_ncu']['dram_write_bytes'] for r in carve]
     occ = output['families']['occupancy']['rows']
     lines += ['## Summary', '', '| Check | Prediction | NCU |', '|---|---:|---:|',
-        f'| Family & variant direction match | {passed}/{len(direction_rows)} (4/4 families) | {len(direction_rows)}/{len(direction_rows)} |',
+        f'| Variant direction match | {passed}/{len(direction_rows)} (7 strict + 1 flat <1%; 4/4 families) | {len(direction_rows)}/{len(direction_rows)} |',
         f'| Carveout DRAM delta | {carve_pred:.0f} B | {max(carve_ncu)-min(carve_ncu):.0f} B |',
         '| Occupancy absolute cycle delta vs 8 CTAs/SM | Predicted | NCU |']
     for row in occ[1:]:

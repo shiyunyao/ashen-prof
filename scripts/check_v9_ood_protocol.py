@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import ood_v9_protocol as protocol
 import run_v9_1_eval as eval91
+import run_v9_2_eval as eval92
 import run_v9_ood_ncu as ground
 import run_v9_ood_predict as freeze
 
@@ -130,6 +131,8 @@ class ProtocolChecks(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, 'freeze mismatch'):
             eval91.verify_seal(protocol.digest(eval91.MANIFEST))
+
+        eval92.verify_seal('4cefef4664b637f3d586e52832e38718d2ccafd85ebe9023b0526ea29b4a4e23')
 
 
 if __name__ == '__main__':

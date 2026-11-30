@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "frozen_commit": "4470b16",
+  "frozen_files": {
+    "fast_profiler/isa_sm89.py": "08e9e4973adeaaf0aaee0e4cac0259939345d18703c303f7d2d4a485f603c4f1",
+    "fast_profiler/stage1_summary.py": "5037eba19518227f53c8a0cccc6699913378249222980ecbc63feebcd8943260",
+    "fast_profiler/_v9_calibration.py": "3dc098e1d4f910fdb27f603fac9607a9c95016f7f1e1dd4061da831c44f10ab3",
+    "fast_profiler/_v9_schedule.py": "48298e27582c800fe468a633d772b8b3e16010bc3c0305f8a109f3c07bd2a392",
+    "fast_profiler/vprof_v9.py": "f024e450ab912843fc1dd9b5f90eb449265b0f1fffb8b45cc2d063d2239e8def",
+    "nvbit_summary/build/nvbit_summary.so": "e6b5a95f91eff804fb28f7acb6a75a8d3afdf5ae6fa02f40f2888dbf2427f886",
+    "results/hw_params_4090_v9_2.json": "9848e07e94492ca9b9c75f4743fb30589ba8f37698c890ab9d1e2691bc594b3d"
+  },
+  "history": {
+    "results/v9_0/ood_ncu_ground_truth.csv": "00d68f6e0cf37044706320778ec0be11afd459e6bca1aa75b1f726556aa3606a",
+    "results/v9_0/ood_v9_vs_v8_1_results.csv": "494a8c0bc336827f4abd909641aecb921c00b2f5afb5aa520236163e5fe421ae",
+    "results/v9_0/ood_frozen_predictions.json": "72e431d4e2b86136976ff74c245f7286d01abc1efa4e3be218b8d8ad663e9fe0",
+    "results/v9_1/blind8_ncu_ground_truth.csv": "ebbb0da4574eb595041d6bc2b6bf00d8dd734fa689792d1e2ea57f26a15904de",
+    "results/v9_1/blind8_frozen_predictions.json": "8fd9f8ffc3889a21decf5122d216d31fda1a6198d25d0aca2c2c238edaf5320d",
+    "results/v9_1/ood23_v9_1_predictions.json": "8f2e109b9750e1a1c9c7e4529a01e287232e9ccac4b3e25a90c4219c51446b7e"
+  },
+  "launch_policy": "first_in_window",
+  "workload_and_harness": {
+    "workloads/ood_v9_suite": "733be56f7d63c8ce568f4caf32fe7ad15ce78b74c4c789858a0451fe28ec89a8",
+    "workloads/ood_v9_cutlass_imma": "83f9f855e2d5f63f2a1970dc08695085928fce6a863cef6bf0f595eb0ecbf9d5",
+    "workloads/ood_v9_common.cuh": "f7edcd3107efac247b24c489528d7c25bec336061e04b70b54ab1116a7762543",
+    "workloads/ood_v9_suite.cu": "2b78e5579955abbe8e73726ca56e26e2ca983162836f901e15fe2d9cbd4b93a6",
+    "workloads/ood_v9_cutlass_imma.cu": "991c0b8faeb86c8d64d43de9437e896f2bab9dbc3eefd5ae98718910b576cbd9",
+    "workloads/ood_v9_triton.py": "d7eabc65618184787ccdc54d291b629a3417624cff0ff6acd3d8b797503752e8",
+    "scripts/ood_v9_protocol.py": "32099ce0a0b9baebfdc0839063210078ab916b99858020adb48842415d42bd7a",
+    "scripts/run_v9_ood_predict.py": "2a7b94eb83c586047d259022cd60e1eea4eb47d51b2caf993af34071ee1841a2",
+    "scripts/run_v9_ood_ncu.py": "51f5036da35da6f65c4eedfa0a112b88e0ea137e4d0df21c4368f8a58bb7bf1c",
+    "workloads/ood_v9_1_blind": "5d6162206bb88ddd9a3ceae07cc9ee14dffde7887c5b0d1c26cc010097ec4678",
+    "workloads/ood_v9_1_cutlass_bf16": "89b780fffd930d37e4273c808a7f82f4c09a7d5605a913e1feb417e78425cc4c",
+    "workloads/ood_v9_1_blind.cu": "6fb107f0c722df75011c6f969d7da0658d053ac70d34e1eda9064b9e668ccabf",
+    "workloads/ood_v9_1_cutlass_bf16.cu": "bee93828fadd56a0f3c49608810ef9ec255a4fce66827942fb1a55581e980672",
+    "workloads/ood_v9_1_triton_blind.py": "52d20af5c0aece2d3db556d9c4d0704557e4eeaf961d41b7b2704d96bdf04699",
+    "scripts/run_v9_1_eval.py": "5ff8149dc05cd34dfa8f47fbbdc277f8cbfb5f239f3fe41c54f72a6b574133bd",
+    "workloads/ood_v9_2_blind12": "c21662dc1ff6fc9fc930cea7a4a2e61623aeab8ea0ef28924d5213910f9405d3",
+    "workloads/ood_v9_2_cutlass_tf32": "6d2fc34db88838175fef477a0febcfed22f26d3084b971c4452641cb0671e261",
+    "workloads/ood_v9_2_blind12.cu": "6a555e3a2bf11a0fdd10718a3ecf053a85b41ed0c3146258fa9c9a73a9d5edfe",
+    "workloads/ood_v9_2_cutlass_tf32.cu": "41f623ced7443c789d9996a50cd73c875e09647d87e82be70a1e8fa7e2a2f77e",
+    "workloads/ood_v9_2_triton_blind12.py": "ff4cb832b5bb3d4e8a40e04a1b9bc1270a3cf46e76ef54ca392741fdd1672aeb",
+    "scripts/run_v9_2_eval.py": "31fef4351885facd3ee3f609a56e983874dd2a4370ed8ecf45cdfb06762d2f29",
+    "scripts/audit_v9_2_blind12.py": "ad6de5143107eb7c1833660630edfb2c60b50e91ddccd6b15d83bad23ac9a4ed"
+  },
+  "device": {
+    "name": "NVIDIA GeForce RTX 4090",
+    "uuid": "GPU-decb4abd-66dc-4c44-be21-0f8df611ce89",
+    "driver": "615.71.09"
+  },
+  "prediction_sha256": {
+    "blind12_frozen_predictions.json": "6b27d2c7956ccd65dc456012e128b7eda258853d4cdfb7dd8a4b089a5e08dd99",
+    "dev31_v9_2_predictions.json": "5e917d88ae8864a01783d0e7a4e1a9efb8c562832d023c15681c18682781d9c7"
+  },
+  "stage1_overhead": {
+    "case": "blind12_01_cublas_tf32_gemm",
+    "stride1_s": 2.192619745619595,
+    "stride4_s": 2.004668311215937
+  },
+  "utc": "2026-11-30T09:00:09.958808+00:00"
+}

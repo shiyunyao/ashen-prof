@@ -64,11 +64,51 @@ v6.1 与 v7.0 分别写入 `results/v6_1/`、`results/v7_0/`。v7.0 的敏感性
 
 ---
 
+## v9 / v9.2：两阶段混合预测
+
+1. **Stage 1：真机动态摘要。** `nvbit_summary/` 与 `fast_profiler/stage1_summary.py` 通过 NVBit 1.8.2 收集轻量摘要。`V9_MEM_SAMPLE_STRIDE` 控制访存采样步长；各地址空间分别用七桶 Horvitz–Thompson 估计恢复计数。摘要按 sector 标记 L1/L2，考虑局部 warp 交错与原子操作的 sector 波前。仅依据 SASS 控制流图即可识别并拒绝持久队列和通用跨 CTA 自旋锁，不为其输出周期数。
+2. **Stage 2：离线周期预测。** `fast_profiler/` 下的 `isa_sm89.py`、`_v9_calibration.py`、`_v9_schedule.py` 和 `vprof_v9.py` 将摘要映射到 AD102 第一性原理模型。六个维度的 178 个微基准用例与 45 个 NCU 锚点用于校准，参数见 `results/hw_params_4090_v9_2.json`。没有动态摘要时可单独使用静态回退；该结果置信度低，不等价于两阶段预测。
+
+### 复现命令
+
+以下 GPU 命令从仓库根目录执行。构建与实验只在**独立实验副本**中运行，勿覆盖冻结的 `.so` 或归档结果。反事实 DSE 每族只采集一次基线摘要，再离线改变参数并与 NCU 对照。
+
+```bash
+export PATH="/usr/local/cuda/bin:$PATH"
+bash scripts/install_nvbit_v9.sh
+cmake -S nvbit_summary -B nvbit_summary/build -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc -DNVBIT_TOOL_CUDA_ARCHITECTURES=89
+cmake --build nvbit_summary/build --target nvbit_summary --parallel
+nvcc -O3 -arch=sm_89 -lineinfo microbench/v9_ad102_bench.cu -o microbench/v9_ad102_bench
+python3 scripts/run_v9_2_counterfactual_dse.py
+```
+
+冻结盲测须使用哈希匹配的输入。先在无既有实验输出的副本中封存预测，独立保存打印的 SHA-256；再传入该值核验并评分。下例评分命令使用本次归档的摘要，新实验须换成自己的值。
+
+```bash
+python3 scripts/run_v9_2_eval.py --stage predict
+python3 scripts/run_v9_2_eval.py --stage score --manifest-sha256 4cefef4664b637f3d586e52832e38718d2ccafd85ebe9023b0526ea29b4a4e23
+```
+
+只验证现有归档时运行 `bash scripts/check_repo.sh`，无需重新采集。完整离线 CI 包含 v6.1/v7.0/v8.1/v9 Python 回归、83,464 条 sm_89 指令的 ISA 审计、C++ 采样器测试 `scripts/check_v9_sampler.cpp`，以及 v9.0、v9.1 历史归档和当前 v9.2 冻结清单的 SHA-256 校验。
+
+### 三种验证，各自回答什么问题？
+
+- **反事实 DSE：参数变化方向是否正确？** [Phase 3 报告](results/v9_2/PHASE3_COUNTERFACTUAL_DSE_V9_2.md)中四族方向均一致（4/4）。Carveout 从 0% 到 50% 时，预测与 NCU 的 DRAM 增量均为 0 B，周期分别增加 372,719.5 和 336,530.9。驻留 CTA/SM 从 8 降至 4、2、1 时，预测增量分别为 +485.1、+8,268.5、+34,338.6 周期，NCU 分别为 +1,082.5、+6,312.3、+38,920.6。方向一致不代表绝对周期准确。
+- **开发集回归：已见用例是否改善？** [报告 Part B](results/v9_2/V9_2_GENERALIZATION_REPORT.md) 的 ood23 + blind8 中有 30 个计分用例、1 个拒绝用例。按 v9.0 → v9.1 → v9.2，覆盖为 22/30 → 30/30 → 30/30；在各版本已覆盖用例上，APE 中位数为 35.41% → 24.24% → 10.82%，均值为 42.10% → 31.06% → 16.97%，误差倍率几何均值为 1.497× → 1.393× → 1.228×。v9.2 的 `closed_modern` 覆盖 11/11，中位 APE 为 7.03%，0/11 超过 2×。这不是未见样本的精度。
+- **严格未见的 blind12：冻结后能否泛化？** [报告 Part A](results/v9_2/V9_2_GENERALIZATION_REPORT.md) 对应冻结提交 `4470b16`。12/12 个计分用例均有预测，无不支持的 opcode；另有 2/2 个拒绝探针（持久队列、通用跨 CTA 自旋锁）均被正确拒绝。中位 APE 为 **34.14%**，误差倍率几何均值为 **1.842×**。仅 3/12 落在 ±15% 内：cuBLAS TF32 −1.92%、Triton SwiGLU +3.84%、FP64+SFU RK4 −11.39%；另有 4/12 的误差倍率超过 2×。
+
+**盲测误差边界。** `blind12_05` 高估 1008.8%：模型未能区分可合并的编译器寄存器溢出访存与发散的局部数组访问，因而高估 LSU 成本。`blind12_03/04` 的首个 kernel（launch 0）仅约 4 µs，分别暴露出部分 SM 活跃时的全芯片 L2 带宽缩放问题，以及跨迭代指针追逐依赖。`blind12_10` 涉及 FP32 与 INT32 的 L2 RED 原子吞吐差异；`blind12_02` 的 K 循环读取足迹被截短，触发 L1 下限。这些是对计数与周期残差的解释，不是独立验证的因果结论。
+
 ## 仓库结构
 
 ```text
 fast_profiler/       通用 Tier 2 静态 Profiler (vprof.py) 与固化的 SASS/资源缓存
 fast_profiler/cache_sota_blind/  三个第三方内核的盲测缓存、符号与来源记录
+nvbit_summary/       v9 的 NVBit 动态摘要前端与采样器
+results/v9_0/        初版冻结预测与反事实 DSE
+results/v9_1/        v9.1 冻结预测与泛化报告
+results/v9_2/        v9.2 反事实 DSE、开发集回归与冻结 blind12 证据
+results/hw_params_4090_v9*.json  各 v9 版本的 AD102 校准参数
 microbench/          L1/L2/DRAM/SMEM 指针追逐延迟微基准 CUDA 源码
 workloads/           基础校准算子、Qwen2.5-7B/14B Decode Harness 与 Manifest
 accel-sim/           Vendored Accel-Sim 源码及 SM89 配置与兼容层

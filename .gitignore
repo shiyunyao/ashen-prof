@@ -75,6 +75,8 @@ traces_qwen14b_tier1_v5/
 .claude/
 
 # Temporary reports and logs
+/workloads/ood_v9_2_blind12
+/workloads/ood_v9_2_cutlass_tf32
 *.log
 fast_profiler/cache_sota_blind/*.log
 *.tmp
