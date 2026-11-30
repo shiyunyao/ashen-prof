@@ -5,7 +5,7 @@ enum : uint32_t { FLAG_WRITE=1, FLAG_ATOMIC=2, FLAG_RED=4, FLAG_LDGSTS=8,
                   FLAG_LOCAL=16, FLAG_SHARED=32, FLAG_CONST=64, FLAG_GLOBAL=128 };
 
 struct SummaryConfig {
-    uint32_t grid_ctas, cta_stride, max_mem_packets, per_cta_pkt_cap;
+    uint32_t grid_ctas, tail_stride, max_mem_packets, per_cta_pkt_cap;
     uint32_t num_bbs, num_pred;
     uint64_t* bb_warp_exec;
     uint64_t* bb_active_lanes;
@@ -15,8 +15,17 @@ struct SummaryConfig {
     uint64_t* warp_work_in_cta;
     uint64_t sampled_progress[64];
     uint32_t* mem_pkt_count;
-    uint32_t* cta_pkt_count;
+    unsigned long long cta_total_mem_ops[64];
 };
+
+#ifdef __CUDACC__
+__host__ __device__
+#endif
+inline uint32_t sample_slot(const SummaryConfig& cfg, uint32_t cta) {
+    if (cta >= cfg.grid_ctas) return 64;
+    if (cfg.grid_ctas <= 64 || cta < 32) return cta;
+    return (cta-32) % cfg.tail_stride ? 64 : 32 + (cta-32)/cfg.tail_stride;
+}
 
 struct MemPacket {
     uint32_t cta_id, warp_id_in_cta, inst_idx, mem_space, flags, size_bytes;

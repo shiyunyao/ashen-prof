@@ -190,13 +190,14 @@ template<class Element> void allocate(Element*& ptr,size_t count) {
 }
 void reset(Context& state, const Function& info, unsigned grid) {
     auto& cfg=*state.cfg;
-    cfg.grid_ctas=grid; cfg.cta_stride=1+(grid-1)/64;
+    cfg.grid_ctas=grid; cfg.tail_stride=grid<=64 ? 1 : 1+(grid-33)/32;
     cfg.max_mem_packets=max_packets;
-    cfg.per_cta_pkt_cap=std::max(1u,max_packets/(1+(grid-1)/cfg.cta_stride));
+    auto slots=grid<=64 ? grid : 33+(grid-33)/cfg.tail_stride;
+    cfg.per_cta_pkt_cap=std::max(1u,max_packets/slots);
     std::fill_n(cfg.bb_warp_exec,info.blocks,0); std::fill_n(cfg.bb_active_lanes,info.blocks,0);
     std::fill_n(cfg.pred_on_warps,info.preds,0); std::fill_n(cfg.pred_on_lanes,info.preds,0);
     std::fill_n(cfg.cta_work_insts,512,0); std::fill_n(cfg.warp_work_in_cta,32,0);
-    std::fill_n(cfg.cta_pkt_count,64,0); std::fill_n(cfg.sampled_progress,64,0);
+    std::fill_n(cfg.cta_total_mem_ops,64,0); std::fill_n(cfg.sampled_progress,64,0);
     *cfg.mem_pkt_count=0;
     state.memory=MemorySummary{}; state.received.store(0);
 }
@@ -222,7 +223,7 @@ void nvbit_tool_init(CUcontext ctx) {
     allocate(cfg.bb_warp_exec,counter_capacity); allocate(cfg.bb_active_lanes,counter_capacity);
     allocate(cfg.pred_on_warps,counter_capacity); allocate(cfg.pred_on_lanes,counter_capacity);
     allocate(cfg.cta_work_insts,512); allocate(cfg.warp_work_in_cta,32);
-    allocate(cfg.mem_pkt_count,1); allocate(cfg.cta_pkt_count,64);
+    allocate(cfg.mem_pkt_count,1);
     state.running=true;
     state.host.init(contexts.size()-1,channel_size,state.dev,receive,&state);
     nvbit_set_tool_thread(state.host.get_thread_id());

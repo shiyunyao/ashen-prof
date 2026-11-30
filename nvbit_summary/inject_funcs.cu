@@ -22,7 +22,8 @@ extern "C" __device__ __noinline__ void count_bb(uint32_t bb, uint32_t size,
     atomicAdd((unsigned long long*)&cfg->bb_active_lanes[bb], (unsigned long long)__popc(mask));
     atomicAdd((unsigned long long*)&cfg->cta_work_insts[bin], (unsigned long long)size);
     atomicAdd((unsigned long long*)&cfg->warp_work_in_cta[warp_index()], (unsigned long long)size);
-    if (cta % cfg->cta_stride == 0) atomicAdd((unsigned long long*)&cfg->sampled_progress[cta / cfg->cta_stride], (unsigned long long)size);
+    auto slot = sample_slot(*cfg, cta);
+    if (slot < 64) atomicAdd((unsigned long long*)&cfg->sampled_progress[slot], (unsigned long long)size);
 }
 
 extern "C" __device__ __noinline__ void count_pred(int pred, uint32_t slot,
@@ -42,11 +43,11 @@ extern "C" __device__ __noinline__ void sample_mem_op(int pred, uint64_t addr, u
     uint32_t mask = __ballot_sync(__activemask(), pred != 0);
     if (!pred) return;
     uint32_t cta = cta_index();
-    if ((cta % cfg->cta_stride) != 0) return;
+    auto slot = sample_slot(*cfg, cta);
+    if (slot >= 64) return;
     int lane = get_laneid(), first = __ffs(mask) - 1, take = 0;
     if (lane == first) {
-        uint32_t bin = cta / cfg->cta_stride;
-        if (atomicAdd(&cfg->cta_pkt_count[bin], 1) < cfg->per_cta_pkt_cap) {
+        if (atomicAdd(&cfg->cta_total_mem_ops[slot], 1ull) < cfg->per_cta_pkt_cap) {
             uint32_t old = atomicAdd(cfg->mem_pkt_count, 0u);
             while (old < cfg->max_mem_packets) {
                 uint32_t observed = atomicCAS(cfg->mem_pkt_count, old, old + 1);
@@ -65,7 +66,7 @@ extern "C" __device__ __noinline__ void sample_mem_op(int pred, uint64_t addr, u
     packet.flags = flags;
     packet.size_bytes = size;
     packet.active_mask = mask;
-    if (lane == first) packet.progress = atomicAdd((unsigned long long*)&cfg->sampled_progress[cta / cfg->cta_stride], 0ull);
+    if (lane == first) packet.progress = atomicAdd((unsigned long long*)&cfg->sampled_progress[slot], 0ull);
     for (int i = 0; i < 32; ++i) packet.addrs[i] = __shfl_sync(mask, addr + offset, i);
     if (lane == first) ((ChannelDev*)channel_ptr)->push(&packet, sizeof(packet));
 }

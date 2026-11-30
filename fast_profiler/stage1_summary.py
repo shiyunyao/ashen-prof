@@ -70,10 +70,23 @@ def _enrich(document):
             dynamic_lanes = sum(active)
         pred_warp = sum(dynamic.get('pred_on_warps', []))
         pred_units = Counter()
+        executed_opcodes, opcode_lanes = Counter(), Counter()
         pred_values = iter(dynamic.get('pred_on_warps', []))
+        lane_values = iter(dynamic.get('pred_on_lanes', []))
+        lanes_by_pc = {}
+        for block_id, size in enumerate(bb_sizes):
+            start = offsets[starts[block_id]] if starts is not None and size else sum(bb_sizes[:block_id])
+            for spec in specs[start:start + size]:
+                lanes_by_pc[spec.pc] = active[block_id] if block_id < len(active) else 0
         for spec in specs:
+            executed = work_by_pc[spec.pc]
+            lanes = lanes_by_pc.get(spec.pc, 0)
             if spec.is_predicated:
-                pred_units[spec.unit] += next(pred_values, 0)
+                executed = next(pred_values, 0)
+                lanes = next(lane_values, 0)
+                pred_units[spec.unit] += executed
+            executed_opcodes[spec.opcode] += executed
+            opcode_lanes[spec.opcode] += lanes
         launch = kernel.get('launch', kernel)
         block = launch.get('block_dim', [1, 1, 1])
         threads = int(block[0]) * int(block[1]) * int(block[2])
@@ -127,9 +140,14 @@ def _enrich(document):
                 if dynamic_warp else None,
                 'unit_dynamic_counts': dict(units),
                 'predicated_unit_counts': dict(pred_units),
+                'executed_opcodes': dict(executed_opcodes),
+                'opcode_lanes': dict(opcode_lanes),
                 'dynamic_data_available': bool(bb_sizes and bb_counts),
             },
             'cfg_analysis': cfg,
+            'bb_start_pcs': starts if starts is not None else [
+                specs[sum(bb_sizes[:index])].pc if size else None for index, size in enumerate(bb_sizes)],
+            'pc_units': {spec.pc: spec.unit for spec in specs},
             'cta_work_stats': cta_stats,
             'within_cta_warp_work_skew': warp_skew,
             'memory_summary': memory,
@@ -180,6 +198,8 @@ def summarize_static_fallback(sass_text, resources, grid_dim, block_dim,
     parsed_resources = dict(resources)
     parsed_resources.setdefault('static_shared_bytes', 0)
     parsed_resources.setdefault('registers', 0)
+    specs = [spec for line in isa_sm89._lines(sass_text)
+             if (spec := isa_sm89.classify_instruction(line)) is not None]
     effective = isa_sm89.effective_resources(
         parsed_resources, dynamic_shared_bytes,
         threads_per_block=int(block_dim[0]) * int(block_dim[1]) * int(block_dim[2]))
@@ -188,6 +208,8 @@ def summarize_static_fallback(sass_text, resources, grid_dim, block_dim,
         'launch': {'grid_dim': list(grid_dim), 'block_dim': list(block_dim),
                    'dynamic_shared_bytes': dynamic_shared_bytes},
         'static': static, 'cfg_analysis': cfg, 'effective_resources': effective,
+        'resources': parsed_resources, 'static_opcodes': dict(Counter(spec.opcode for spec in specs)),
+        'pc_units': {spec.pc if spec.pc is not None else index * 16: spec.unit for index, spec in enumerate(specs)},
         'unknown_dynamic_fields': list(UNKNOWN_DYNAMIC_FIELDS), 'confidence': 'low',
         'dse_validity': 'unsupported' if cfg['persistent_queue_loops'] else 'reusable',
         'dse_validity_reasons': ['persistent queue loop in CFG'] if cfg['persistent_queue_loops'] else [],

@@ -34,7 +34,8 @@ struct MemorySummary {
     std::unordered_set<uint64_t> lines, small_pages, large_pages;
     std::unordered_map<uint32_t, std::unordered_set<uint64_t>> cta_lines;
     std::unordered_set<uint32_t> sampled;
-    std::array<CacheEstimate,4> l1, l2;
+    std::unordered_map<uint32_t,uint32_t> packets;
+    std::array<CacheEstimate,4> l1, l2, wave_l2;
     const static constexpr uint32_t l1_k[] = {32,64,100,128}, l2_m[] = {16,32,48,72};
     uint64_t global=0, local=0, async=0, reads=0, writes=0, shared=0, constant=0;
     uint64_t sectors_sum=0, lines_sum=0, waves_sum=0, waves_max=0, const_sum=0;
@@ -43,6 +44,7 @@ struct MemorySummary {
     void add(const MemPacket& packet) {
         auto flags = packet.flags;
         sampled.insert(packet.cta_id);
+        ++packets[packet.cta_id];
         std::set<uint64_t> sectors, request_lines, addresses;
         std::array<std::set<uint64_t>,32> banks;
         for (unsigned lane=0; lane<32; ++lane) {
@@ -82,6 +84,7 @@ struct MemorySummary {
                 for (size_t index=0;index<4;++index) {
                     l1[index].access(line,l1_k[index]*1024,packet.cta_id);
                     l2[index].access(line,l2_m[index]*1024*1024,0);
+                    if (packet.cta_id<32) wave_l2[index].access(line,l2_m[index]*1024*1024,0);
                 }
             }
         }
@@ -102,7 +105,30 @@ struct MemorySummary {
             {"max_bank_conflict_wavefronts",waves_max},{"const_samples",constant},
             {"const_mean_unique_addrs_per_warp",ratio(const_sum,constant)},
             {"atomg_samples",atomg},{"redg_samples",redg},{"atoms_samples",atoms}};
+        std::unordered_set<uint64_t> wave_lines;
+        uint64_t wave_sum=0, wave_ctas=0;
+        for (auto cta : sampled) if (cta<32) {
+            ++wave_ctas;
+            auto found=cta_lines.find(cta);
+            if (found==cta_lines.end()) continue;
+            wave_sum+=found->second.size();
+            wave_lines.insert(found->second.begin(),found->second.end());
+        }
+        result["wave_sampled_ctas"]=wave_ctas;
+        result["wave_unique_lines"]=wave_lines.size();
+        result["wave_mean_cta_unique_lines"]=ratio(wave_sum,wave_ctas);
+        result["wave_cross_cta_sharing_ratio"]=ratio(wave_sum,wave_lines.size());
+        for (uint32_t slot=0;slot<64;++slot) {
+            uint64_t cta=slot<32 ? slot : 32+uint64_t(slot-32)*cfg.tail_stride;
+            if (cta>=cfg.grid_ctas) break;
+            auto total=cfg.cta_total_mem_ops[slot];
+            auto captured=packets.count(cta) ? packets.at(cta) : 0;
+            result["cta_total_mem_ops"].push_back(total);
+            result["sampling_completeness"].push_back({{"cta_id",cta},{"captured",captured},
+                {"fraction",total ? ratio(captured,total) : 1.0},{"truncated",captured<total}});
+        }
         for (size_t index=0;index<4;++index) {
+            result["wave_l2_hit_rates"][std::to_string(l2_m[index])+"m"]=ratio(wave_l2[index].hits,wave_l2[index].accesses);
             result["l1_hit_rates"][std::to_string(l1_k[index])+"k"]=ratio(l1[index].hits,l1[index].accesses);
             result["l2_hit_rates"][std::to_string(l2_m[index])+"m"]=ratio(l2[index].hits,l2[index].accesses);
         }
@@ -125,7 +151,7 @@ struct MemorySummary {
         std::array<std::unordered_map<uint64_t,uint64_t>,16> owners;
         uint64_t all_atomic_ctas = 0;
         for (const auto& phase : phases) {
-            auto slot = phase.cta / cfg.cta_stride;
+            auto slot = sample_slot(cfg,phase.cta);
             if (slot >= 64) continue;
             unsigned bin = std::min(15u, (unsigned)(ratio(phase.progress, global_max_progress) * 16.0));
             owners[bin][phase.addr] |= uint64_t(1) << slot;
