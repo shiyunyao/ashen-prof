@@ -191,6 +191,8 @@ def _deps(block):
         destinations = int(spec.has_return_value)
         if spec.base.endswith('SETP') or spec.base == 'SHFL':
             destinations = 2
+        elif spec.unit.startswith('atomic_') and len(args) > 1:
+            destinations = 2 if re.fullmatch(r'\s*U?P[0-6T]\s*', args[0]) else 1
         elif spec.base in ('IADD3', 'UIADD3', 'IMAD', 'UIMAD', 'LEA', 'ULEA'):
             while destinations < len(args) and re.fullmatch(r'\s*U?P[0-6T]\s*', args[destinations]):
                 destinations += 1
@@ -267,10 +269,18 @@ def _natural_loops(blocks, edges):
                                         for source, target, edge_kind in edges) and any(
                                             spec.base in ('BRA', 'JMP') and spec.is_predicated and
                                             _target(spec) not in members for spec in body)
-        memory_poll = any(map(polling, body))
+        memory_poll = False
+        if conditional and any(map(polling, body)):
+            dependent = {spec.pc for spec in body if polling(spec) and spec.unit != 'red_global'}
+            for writer, reader, _ in _deps(sorted(body, key=lambda spec: spec.pc)):
+                if writer in dependent:
+                    dependent.add(reader)
+            memory_poll = latch.pc in dependent
         spin = head <= tail and kind == 'branch' and conditional and memory_poll and all(
             polling(spec) or spec.base in bookkeeping or spec.is_sync for spec in body)
-        persistent = head <= tail and memory_poll and (conditional or conditional_exit_backedge)
+        ticket_handoff = (any(spec.base in ('ATOM', 'ATOMG') and 'ADD' in spec.opcode.split('.') for spec in body)
+                          and {'STS', 'LDS', 'BAR'} <= {spec.base for spec in body})
+        persistent = head <= tail and ticket_handoff and (conditional or conditional_exit_backedge)
         loop = dict(header=head, latch=tail, blocks=sorted(members), is_spin_wait=spin)
         loop['is_persistent_queue'] = persistent
         loops.append(loop)

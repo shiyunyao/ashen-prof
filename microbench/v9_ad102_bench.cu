@@ -297,10 +297,10 @@ void run(Case item,int warm,int repeats,bool profile) {
     if(item.resident && active!=item.resident) throw std::runtime_error(item.name+": actual residency "+std::to_string(active));
     cudaEvent_t begin,end; CHECK(cudaEventCreate(&begin)); CHECK(cudaEventCreate(&end));
     std::vector<double> ms,cycles; std::vector<Tick> ticks(item.grid); CHECK(cudaDeviceSynchronize());
-    if(profile) CHECK(cudaProfilerStart());
     for(int sample=-warm;sample<repeats;++sample) {
         if(item.reset) CHECK(cudaMemset(args.data,0,item.bytes));
         if(eviction) prepare<<<512,256>>>(eviction,192*MiB/4,Values,1);
+        if(profile && sample==0) CHECK(cudaProfilerStart());
         CHECK(cudaEventRecord(begin)); void *params[]={&args}; CHECK(cudaLaunchKernel((const void*)item.kernel,item.grid,item.block,params,item.shared,nullptr));
         CHECK(cudaEventRecord(end)); CHECK(cudaEventSynchronize(end));
         if(sample>=0) { float elapsed; CHECK(cudaEventElapsedTime(&elapsed,begin,end)); ms.push_back(elapsed);
