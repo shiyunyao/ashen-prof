@@ -35,6 +35,8 @@ cmake_install.cmake
 # Project-specific generated binaries and build trees
 .sota_src/
 workloads/sota_cutlass_gemm
+workloads/ood_v9_suite
+workloads/ood_v9_cutlass_imma
 workloads/sota_marlin_w4a16
 microbench/latency_bench
 microbench/v7_hw_bench

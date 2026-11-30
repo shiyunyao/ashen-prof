@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "frozen_commit": "b5a7d4b",
+  "utc": "2026-11-30T05:35:10.012590+00:00",
+  "device": {
+    "name": "NVIDIA GeForce RTX 4090",
+    "uuid": "GPU-decb4abd-66dc-4c44-be21-0f8df611ce89",
+    "driver": "615.71.09"
+  },
+  "frozen_files": {
+    "fast_profiler/isa_sm89.py": "1e0c870a08e4765bd36ed539496ba808f2e5a3920b311702fbe355c42d86346f",
+    "fast_profiler/stage1_summary.py": "abe9efea92ae9c753823009c42032cc22d83c9ee18320aebbd4c4f1f44f5808b",
+    "fast_profiler/_v9_calibration.py": "24ab791d519a17c86aa30fb6316d846964132b3e0601209f019be29cdbe261e7",
+    "fast_profiler/_v9_schedule.py": "542fe87354da29a336fc1bbee609ee2461165dd3b017998a2bb02b2340863d24",
+    "fast_profiler/vprof_v9.py": "9f2ee95d7c5492ed5f0d54b6b7f7fdcfd9bdfa4fe4efc60f7ecac346d6e2b51e",
+    "nvbit_summary/build/nvbit_summary.so": "71fc1ddd4d69446cd0b3544ef74acd9e00893682e37a527386caf2b94fea8a65",
+    "results/hw_params_4090_v9.json": "5c386e1f55dc983781a219e9e92f63a2f718be9a53797cdea65a54855a31eb65"
+  },
+  "legacy_files": {
+    "fast_profiler/vprof.py": "99c727cef789539e176145072fff8f745bd9d6d8c7a11bfbdc4397a03df5e82c",
+    "results/hw_params_4090_v7.json": "5bc2a48237c5eb0e9f6fa8541fbfd85c6218745eb49260a228185193ea1ff030"
+  },
+  "workload_and_harness": {
+    "workloads/ood_v9_suite": "733be56f7d63c8ce568f4caf32fe7ad15ce78b74c4c789858a0451fe28ec89a8",
+    "workloads/ood_v9_cutlass_imma": "83f9f855e2d5f63f2a1970dc08695085928fce6a863cef6bf0f595eb0ecbf9d5",
+    "workloads/ood_v9_common.cuh": "f7edcd3107efac247b24c489528d7c25bec336061e04b70b54ab1116a7762543",
+    "workloads/ood_v9_suite.cu": "2b78e5579955abbe8e73726ca56e26e2ca983162836f901e15fe2d9cbd4b93a6",
+    "workloads/ood_v9_cutlass_imma.cu": "991c0b8faeb86c8d64d43de9437e896f2bab9dbc3eefd5ae98718910b576cbd9",
+    "workloads/ood_v9_triton.py": "d7eabc65618184787ccdc54d291b629a3417624cff0ff6acd3d8b797503752e8",
+    "scripts/ood_v9_protocol.py": "32099ce0a0b9baebfdc0839063210078ab916b99858020adb48842415d42bd7a",
+    "scripts/run_v9_ood_predict.py": "2a7b94eb83c586047d259022cd60e1eea4eb47d51b2caf993af34071ee1841a2",
+    "scripts/run_v9_ood_ncu.py": "51f5036da35da6f65c4eedfa0a112b88e0ea137e4d0df21c4368f8a58bb7bf1c"
+  },
+  "prediction_sha256": "72e431d4e2b86136976ff74c245f7286d01abc1efa4e3be218b8d8ad663e9fe0",
+  "launch_policy": "first_in_window",
+  "prediction_wall_s": 27.607210693880916
+}
