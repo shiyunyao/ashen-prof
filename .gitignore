@@ -38,6 +38,7 @@ workloads/sota_cutlass_gemm
 workloads/sota_marlin_w4a16
 microbench/latency_bench
 microbench/v7_hw_bench
+microbench/v9_ad102_bench
 workloads/llm_kernels
 workloads/qwen14b_decode
 workloads/qwen14b_decode_v5
