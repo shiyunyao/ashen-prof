@@ -53,6 +53,7 @@ accel-sim/gpu-simulator/gpgpu-sim/lib/
 accel-sim/util/tracer_nvbit/nvbit_release/
 
 # NVBit and simulator run products
+microbench/gate0_smoke_kernels
 traces/
 traces_v2/
 traces_llm/
