@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "frozen_commit": "f65421a",
+  "frozen_files": {
+    "fast_profiler/isa_sm89.py": "d59672fc1cc371248ed1446440ae6455b650f1f115904508701e3a534798047a",
+    "fast_profiler/stage1_summary.py": "abe9efea92ae9c753823009c42032cc22d83c9ee18320aebbd4c4f1f44f5808b",
+    "fast_profiler/_v9_calibration.py": "b3d10510ecf3ebcce8987cc1c9c69cd2f10981227a6f6f18686c4b7f320f7a58",
+    "fast_profiler/_v9_schedule.py": "542fe87354da29a336fc1bbee609ee2461165dd3b017998a2bb02b2340863d24",
+    "fast_profiler/vprof_v9.py": "97e1ead49aa040b004ce468130756df2e36c48d8d009bb67a240ed68728cfd04",
+    "nvbit_summary/build/nvbit_summary.so": "e70220111cb072cbfd32c9a0311644346f86ee54cc1b91ec3deaabe3dfb34690",
+    "results/hw_params_4090_v9.json": "5c386e1f55dc983781a219e9e92f63a2f718be9a53797cdea65a54855a31eb65"
+  },
+  "workload_and_harness": {
+    "workloads/ood_v9_suite": "733be56f7d63c8ce568f4caf32fe7ad15ce78b74c4c789858a0451fe28ec89a8",
+    "workloads/ood_v9_cutlass_imma": "83f9f855e2d5f63f2a1970dc08695085928fce6a863cef6bf0f595eb0ecbf9d5",
+    "workloads/ood_v9_common.cuh": "f7edcd3107efac247b24c489528d7c25bec336061e04b70b54ab1116a7762543",
+    "workloads/ood_v9_suite.cu": "2b78e5579955abbe8e73726ca56e26e2ca983162836f901e15fe2d9cbd4b93a6",
+    "workloads/ood_v9_cutlass_imma.cu": "991c0b8faeb86c8d64d43de9437e896f2bab9dbc3eefd5ae98718910b576cbd9",
+    "workloads/ood_v9_triton.py": "d7eabc65618184787ccdc54d291b629a3417624cff0ff6acd3d8b797503752e8",
+    "scripts/ood_v9_protocol.py": "32099ce0a0b9baebfdc0839063210078ab916b99858020adb48842415d42bd7a",
+    "scripts/run_v9_ood_predict.py": "2a7b94eb83c586047d259022cd60e1eea4eb47d51b2caf993af34071ee1841a2",
+    "scripts/run_v9_ood_ncu.py": "51f5036da35da6f65c4eedfa0a112b88e0ea137e4d0df21c4368f8a58bb7bf1c",
+    "workloads/ood_v9_1_blind": "5d6162206bb88ddd9a3ceae07cc9ee14dffde7887c5b0d1c26cc010097ec4678",
+    "workloads/ood_v9_1_cutlass_bf16": "89b780fffd930d37e4273c808a7f82f4c09a7d5605a913e1feb417e78425cc4c",
+    "workloads/ood_v9_1_blind.cu": "6fb107f0c722df75011c6f969d7da0658d053ac70d34e1eda9064b9e668ccabf",
+    "workloads/ood_v9_1_cutlass_bf16.cu": "bee93828fadd56a0f3c49608810ef9ec255a4fce66827942fb1a55581e980672",
+    "workloads/ood_v9_1_triton_blind.py": "52d20af5c0aece2d3db556d9c4d0704557e4eeaf961d41b7b2704d96bdf04699",
+    "scripts/run_v9_1_eval.py": "5ff8149dc05cd34dfa8f47fbbdc277f8cbfb5f239f3fe41c54f72a6b574133bd"
+  },
+  "utc": "2026-11-30T05:52:43.686989+00:00",
+  "device": {
+    "name": "NVIDIA GeForce RTX 4090",
+    "uuid": "GPU-decb4abd-66dc-4c44-be21-0f8df611ce89",
+    "driver": "615.71.09"
+  },
+  "prediction_sha256": "8fd9f8ffc3889a21decf5122d216d31fda1a6198d25d0aca2c2c238edaf5320d",
+  "ood23_sha256": "8f2e109b9750e1a1c9c7e4529a01e287232e9ccac4b3e25a90c4219c51446b7e"
+}

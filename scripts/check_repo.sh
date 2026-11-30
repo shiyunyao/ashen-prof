@@ -14,6 +14,11 @@ python3 scripts/check_v8_model.py
 python3 scripts/v8_upgrade_report.py --check
 python3 scripts/analyze_v8_residual.py --check
 python3 scripts/v8_1_upgrade_report.py --check
+python3 scripts/check_isa_sm89.py
+python3 scripts/audit_sm89_isa.py --check
+python3 scripts/check_stage1_offline.py
+python3 scripts/check_v9_model.py
+python3 scripts/check_v9_ood_protocol.py
 for script in scripts/*.sh; do bash -n "$script"; done
 
 if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then

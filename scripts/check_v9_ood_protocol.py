@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import ood_v9_protocol as protocol
+import run_v9_1_eval as eval91
 import run_v9_ood_ncu as ground
 import run_v9_ood_predict as freeze
 
@@ -64,6 +65,9 @@ class ProtocolChecks(unittest.TestCase):
 
     def test_freeze_tampering(self):
         self.assertEqual(ground.PINS, freeze.PINS)
+        with self.assertRaisesRegex(ValueError, 'freeze mismatch'):
+            ground.verify_freeze()
+        live_pins = protocol.hashes(ground.PINS)
         rows = {case:dict(self.pred, domain=domain) for case,domain in protocol.CASES.items()}
         queue = rows['ood_23_persistent_queue']
         queue.update(v9=dict(status='unsupported', predicted_cycles=None), persistent_queue_loops=[{'header':64}])
@@ -73,11 +77,13 @@ class ProtocolChecks(unittest.TestCase):
             protocol.publish(pred,protocol.json_text(rows))
             with self.assertRaises(FileExistsError):
                 protocol.publish(pred,'replacement')
-            metadata = dict(schema=1, frozen_commit='b5a7d4b', frozen_files=freeze.PINS, legacy_files=protocol.LEGACY,
+            metadata = dict(schema=1, frozen_commit='b5a7d4b', frozen_files=live_pins, legacy_files=protocol.LEGACY,
                             launch_policy='first_in_window', workload_and_harness=protocol.hashes(protocol.INPUTS),
                             prediction_sha256=protocol.digest(pred))
             protocol.publish(manifest,protocol.json_text(metadata))
-            with patch.multiple(protocol,PREDICTIONS=pred,MANIFEST=manifest), patch.object(ground,'collect') as collect:
+            with (patch.multiple(protocol,PREDICTIONS=pred,MANIFEST=manifest),
+                  patch.object(ground,'PINS',live_pins),
+                  patch.object(ground,'collect') as collect):
                 seal = protocol.digest(manifest)
                 ground.verify_freeze(seal)
                 with self.assertRaises(ValueError):
@@ -90,6 +96,12 @@ class ProtocolChecks(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     ground.verify_freeze()
                 collect.assert_not_called()
+
+    def test_archived_seals(self):
+        v90_manifest = json.loads(protocol.MANIFEST.read_text())
+        protocol.verify({**protocol.LEGACY, **v90_manifest['workload_and_harness'], **eval91.HISTORY})
+        self.assertEqual(protocol.digest(protocol.PREDICTIONS), v90_manifest['prediction_sha256'])
+        eval91.verify_seal(protocol.digest(eval91.MANIFEST))
 
 
 if __name__ == '__main__':
