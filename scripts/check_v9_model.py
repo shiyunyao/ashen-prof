@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from fast_profiler.vprof_v9 import load_hw_v9, predict_kernel
 from fast_profiler._v9_schedule import critical_service
-from fast_profiler.vprof_v9 import _raw_interval
+from fast_profiler.vprof_v9 import _account, _raw_interval, _traffic
 from collections import Counter
 
 
@@ -22,6 +22,20 @@ def require(condition, message):
 
 def main():
     hw = load_hw_v9()
+    assert hw['clock_mhz'] == 2535 and hw['boost_mhz'] == (2535, 2805)
+    banks = dict(hw['bank_curve'])
+    assert banks[1] == 1 and math.isclose(banks[32], 32, abs_tol=.05)
+    mixed = {'executed_opcodes': {'HMMA.1688.F32': 8, 'HMMA.16816.F32': 4}, 'total_warp_insts': 12}
+    counts, issued, *_ = _account({'dynamic_summary': mixed}, 1, 1, False)
+    assert counts['tensor_fp16'] == 8 and issued == 12
+    for sectors, expected, locality, scatter in [(4, 4, 0, 0), (8, 8, 0, 0), (16, 16, 0, 0),
+                                                (32, 4, 0, 1), (32, 4, .5, .5)]:
+        memory = dict(mean_sectors_per_req=sectors, mean_expected_sectors_per_req=expected,
+                      mean_lines_per_req=sectors, spatial_locality_ratio=locality)
+        traffic = _traffic({'memory_summary': memory}, hw, Counter(lsu_global=1), Counter(), True,
+                           1, 32, 1, 32*KIB, 'cold', hw['clock_mhz'])
+        effective_bw = traffic['pred_dram_bytes'] / traffic['dram_bw'] * hw['clock_mhz'] * 1e6
+        assert math.isclose(effective_bw, hw['dram_bw'][0][1] * (1-scatter*(1-hw['random_factor'])))
     assert critical_service(80, 4, 1) == 80 and critical_service(80, 4, 2) == 40
     assert critical_service(80, 5, 2) == 80
     chain = {'bb_start_pcs': [32, 0], 'dynamic': {'bb_warp_exec': [0, 100]},

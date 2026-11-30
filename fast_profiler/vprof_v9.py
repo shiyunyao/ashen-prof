@@ -5,7 +5,7 @@ from collections import Counter
 
 from fast_profiler._v9_calibration import KIB, MIB, KNOBS, CARVEOUTS, clip, interpolate, load_hw_v9, overrides
 from fast_profiler._v9_schedule import critical_service, cta_weights, simulate_128sm_schedule
-from fast_profiler.isa_sm89 import GROUPS, classify_opcode, effective_resources
+from fast_profiler.isa_sm89 import GROUPS, classify_opcode, effective_resources, tensor_shape_rate_scale
 
 
 def _account(summary, original, warps, static):
@@ -25,7 +25,7 @@ def _account(summary, original, warps, static):
         for opcode, executions in ops.items():
             spec = classify_opcode(opcode)
             work = executions*factor
-            counts[spec.unit] += work
+            counts[spec.unit] += work / tensor_shape_rate_scale(opcode) if spec.unit.startswith('tensor_') else work
             if not spec.supported:
                 unknown.setdefault(opcode, executions)
             if spec.unit in ('lsu_local', 'lsu_global') and spec.base.startswith('ST'):
@@ -99,7 +99,8 @@ def _traffic(summary, hw, counts, details, exact, grid, threads, resident, capac
     dram = min(l2_bytes, max(floor, l2_bytes*(1-hit)))
     frac = dram/l2_bytes if l2_bytes else 0.
     write_fraction = (gw+lw*(1-local_hit)+atom)/l2_requests if l2_requests else 0.
-    scatter = clip((sectors-4)/(32-4)) * (1-clip(memory.get('spatial_locality_ratio', 0))/lines)
+    amplification = sectors / max(1., memory.get('mean_expected_sectors_per_req') or 4.)
+    scatter = clip((amplification-1)/7) * (1-clip(memory.get('spatial_locality_ratio', 0)))
     dram_rate = (interpolate(hw['dram_bw'], write_fraction)*hw['dram_bw_scale'] / (clock*1e6)
                  * (1-scatter*(1-hw['random_factor'])))
     latency = hw['l2_lat']*(1-frac) + hw['dram_lat']*frac

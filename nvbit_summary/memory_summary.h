@@ -38,7 +38,7 @@ struct MemorySummary {
     std::array<CacheEstimate,4> l1, l2, wave_l2;
     const static constexpr uint32_t l1_k[] = {32,64,100,128}, l2_m[] = {16,32,48,72};
     uint64_t global=0, local=0, async=0, reads=0, writes=0, shared=0, constant=0;
-    uint64_t sectors_sum=0, lines_sum=0, waves_sum=0, waves_max=0, const_sum=0;
+    uint64_t sectors_sum=0, expected_sectors_sum=0, lines_sum=0, waves_sum=0, waves_max=0, const_sum=0;
     uint64_t atomg=0, redg=0, atoms=0;
 
     void add(const MemPacket& packet) {
@@ -78,6 +78,8 @@ struct MemorySummary {
                 for (auto addr : addresses) phases.push_back({packet.cta_id,addr,packet.progress});
             }
             sectors_sum+=sectors.size(); lines_sum+=request_lines.size();
+            auto active_bytes=uint64_t(__builtin_popcount(packet.active_mask))*packet.size_bytes;
+            expected_sectors_sum+=std::max<uint64_t>(1,(active_bytes+31)/32);
             for (auto line : request_lines) {
                 lines.insert(line); cta_lines[packet.cta_id].insert(line);
                 small_pages.insert(line/32); large_pages.insert(line/16384);
@@ -97,6 +99,7 @@ struct MemorySummary {
         for (const auto& item : cta_lines) sum_unique+=item.second.size();
         Json result={{"global_samples",global},{"local_samples",local},{"ldgsts_samples",async},
             {"read_samples",reads},{"write_samples",writes},{"mean_sectors_per_req",ratio(sectors_sum,reads+writes)},
+            {"mean_expected_sectors_per_req",ratio(expected_sectors_sum,reads+writes)},
             {"mean_lines_per_req",ratio(lines_sum,reads+writes)},{"sampled_ctas",sampled.size()},
             {"mean_cta_unique_lines",ratio(sum_unique,sampled.size())},{"global_unique_lines",lines.size()},
             {"cross_cta_line_sharing_ratio",ratio(sum_unique,lines.size())},{"unique_4k_pages",small_pages.size()},
@@ -146,13 +149,15 @@ struct MemorySummary {
         };
         hotspots("global_atomic_",global_targets); hotspots("shared_atomic_",shared_targets);
         uint64_t global_max_progress = 1;
-        for (size_t slot = 0; slot < 64; ++slot)
+        const unsigned phase_slots = cfg.grid_ctas > 64 && std::any_of(phases.begin(), phases.end(),
+            [](const Phase& phase) { return phase.cta < 32; }) ? 32 : 64;
+        for (size_t slot = 0; slot < phase_slots; ++slot)
             global_max_progress = std::max(global_max_progress, cfg.sampled_progress[slot]);
         std::array<std::unordered_map<uint64_t,uint64_t>,16> owners;
         uint64_t all_atomic_ctas = 0;
         for (const auto& phase : phases) {
             auto slot = sample_slot(cfg,phase.cta);
-            if (slot >= 64) continue;
+            if (slot >= phase_slots) continue;
             unsigned bin = std::min(15u, (unsigned)(ratio(phase.progress, global_max_progress) * 16.0));
             owners[bin][phase.addr] |= uint64_t(1) << slot;
             all_atomic_ctas |= uint64_t(1) << slot;

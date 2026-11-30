@@ -9,11 +9,19 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from fast_profiler.isa_sm89 import (analyze_sass_section, build_cfg_and_deps, classify_instruction,
-                                    classify_opcode, effective_resources, parse_resource_usage)
+                                    classify_opcode, effective_resources, parse_resource_usage, tensor_shape_rate_scale)
 from audit_sm89_isa import BINARIES, DUMP
 
 
 class IsaChecks(unittest.TestCase):
+    def test_tensor_shape_rate(self):
+        for opcode, scale in {'HMMA.1688.F32': 2., 'HMMA.16816.F32': 1., 'HMMA.16816.F16': 2.,
+                              'HMMA.1688.F16': 4., 'HMMA.1688.F32.BF16': 2., 'HMMA.884.F32': 8.,
+                              'HMMA.1688.F32.TF32': 1., 'HMMA.1684.F32.TF32': 2., 'IMMA.16832.S8': 1.,
+                              'IMMA.16816.S32.S8.S8': 2., 'QMMA.16832.F32.E4M3.E4M3': 1.}.items():
+            with self.subTest(opcode=opcode):
+                self.assertEqual(tensor_shape_rate_scale(opcode), scale)
+
     def test_pipes_and_precision(self):
         for opcode, unit, precision in (
             ('DFMA', 'fp64', 'fp64'), ('DADD', 'fp64', 'fp64'), ('DMUL', 'fp64', 'fp64'),

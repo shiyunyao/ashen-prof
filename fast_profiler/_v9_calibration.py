@@ -94,7 +94,9 @@ def load_hw_v9(path=ROOT / 'results/hw_params_4090_v9.json', hw_overrides=None):
     rates.update(uniform=4, tensor_other=min(rate for unit, rate in rates.items() if unit.startswith('tensor')))
     latency.update(uniform=latency['int32'], tensor_other=max(latency.values()))
 
-    bank_curve = [(stride, 1 / sm_rate(f'mem_shared_stride_{stride}')) for stride in (1, 2, 4, 8, 16, 32)]
+    loop_overhead = max(0., 1/sm_rate('mem_shared_stride_4') - 4)
+    bank_curve = [(waves, float(waves) if waves < 4 else max(waves, 1/sm_rate(f'mem_shared_stride_{waves}') - loop_overhead))
+                  for waves in (1, 2, 4, 8, 16, 32)]
     single = {unit: max(1 / rate, latency[unit] / 8) for unit, rate in rates.items()}
     single.update(tensor_fp16=1 / sm_rate('hmma_fp16_warps_8'), lsu_shared=bank_curve[0][1])
     overlap = {}
@@ -124,7 +126,8 @@ def load_hw_v9(path=ROOT / 'results/hw_params_4090_v9.json', hw_overrides=None):
     atomic.append((uniform_targets, chip_rate('atomg_uniform')))
     carve_bw = [rows[f'mem_carveout_{pct}']['work_items'] / (rows[f'mem_carveout_{pct}']['grid'] * rows[f'mem_carveout_{pct}']['cycles_mean']) for pct in (0, 50, 100)]
     hw = dict(sm_count=SM_COUNT, l2_cache_bytes=L2_BYTES, dram_bw_scale=1., l2_bw_scale=1.,
-              tensor_throughput_scale=1., clock_mhz=median(clocks), boost_mhz=(min(clocks), max(clocks)),
+              tensor_throughput_scale=1., clock_mhz=median(axes[axis]['sm_mhz_after'] for axis in ('1', '2')),
+              boost_mhz=(min(clocks), max(clocks)),
               rates=rates, latency=latency, peak_efficiency=efficiency, overlap=overlap,
               l2_bw=peak, dram_bw=[(0., dram), (0.5, bandwidth('mem_rw_256m')), (1., bandwidth('mem_write_256m'))],
               stream_bw=stream, residency=residency, random_factor=physical_bw('mem_mshr_random_8') / physical_bw('mem_read_256m'),

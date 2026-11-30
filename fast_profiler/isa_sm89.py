@@ -117,6 +117,21 @@ class InstructionSpec:
 
 
 @lru_cache(maxsize=4096)
+def tensor_shape_rate_scale(opcode):
+    """Warp instruction rate relative to the calibrated shape of the same precision."""
+    base, *mods = opcode.upper().split('.')
+    if base == 'HMMA':
+        volumes = {'16816': 16*8*16, '1688': 16*8*8, '1684': 16*8*4, '884': 8*8*4}
+        reference = 16*8*(8 if 'TF32' in mods else 16)
+        for shape, accumulator in zip(mods, mods[1:] + ['']):
+            if shape in volumes:
+                return reference / volumes[shape] * (2 if accumulator == 'F16' else 1)
+    if base == 'IMMA' and '16816' in mods and not {'S4', 'U4'}.intersection(mods):
+        return 2.0
+    return 1.0
+
+
+@lru_cache(maxsize=4096)
 def classify_opcode(opcode):
     opcode = opcode.upper()
     base, *mods = opcode.split('.')
