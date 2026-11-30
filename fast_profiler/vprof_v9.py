@@ -4,7 +4,7 @@ import math
 from collections import Counter
 
 from fast_profiler._v9_calibration import KIB, MIB, KNOBS, CARVEOUTS, clip, interpolate, load_hw_v9, overrides
-from fast_profiler._v9_schedule import critical_service, cta_weights, simulate_128sm_schedule
+from fast_profiler._v9_schedule import ready_queue_cycles, cta_weights, simulate_128sm_schedule
 from fast_profiler.isa_sm89 import GROUPS, classify_opcode, effective_resources, tensor_shape_rate_scale
 
 
@@ -28,6 +28,7 @@ def _account(summary, original, warps, static):
             counts[spec.unit] += work / tensor_shape_rate_scale(opcode) if spec.unit.startswith('tensor_') else work
             if not spec.supported:
                 unknown.setdefault(opcode, executions)
+                details['unknown_execs'] += work
             if spec.unit in ('lsu_local', 'lsu_global') and spec.base.startswith('ST'):
                 details[spec.unit + '_writes'] += work
             if spec.unit == 'lsu_ldgsts' and 'BYPASS' in opcode:
@@ -40,6 +41,8 @@ def _account(summary, original, warps, static):
                 details['sampled_tex'] += work
             if spec.base == 'WARPSYNC':
                 details['warp_bar'] += work
+    else:
+        details['unknown_execs'] = sum(counts[unit] for unit in units if unit in unknown)
     return counts, issued, uf, details, ops is not None, unknown
 
 
@@ -66,56 +69,83 @@ def _traffic(summary, hw, counts, details, exact, grid, threads, resident, capac
     gw = details['lsu_global_writes'] if exact else global_ops*sampled_writes
     lw = details['lsu_local_writes'] if exact else local*sampled_writes
     bypass = details['async_bypass'] if exact else async_ops
-    lines = max(1., memory.get('mean_lines_per_req', 0))
-    sectors = memory.get('mean_sectors_per_req') or 4
-    width = 32*sectors
-    l1_hit = _sample_curve(memory, 'l1_hit_rates', capacity, KIB)
+    spaces = dict(global_read=global_ops-gw, global_write=gw, local_read=local-lw, local_write=lw,
+                  ldgsts=async_ops, tex=texture, atomg=counts['atomic_global'], redg=counts['red_global'])
+    def sampled(space, key, default):
+        return memory.get('by_space', {}).get(space, {}).get(key) or memory.get(key) or default
+
+    sectors = {space: sampled('global_read' if space=='tex' else space, 'mean_sectors_per_req', 4) for space in spaces}
+    volume = {space: count*sectors[space]*grid for space, count in spaces.items()}
+    lines = sum(count*sampled('global_read' if space=='tex' else space, 'mean_lines_per_req', 1)
+                for space, count in spaces.items())/max(1., requests)
+    l1_key = 'l1_global_read_hit_rates' if memory.get('l1_global_read_hit_rates') else 'l1_hit_rates'
+    l1_hit = _sample_curve(memory, l1_key, capacity/resident, KIB)
     stack = max(resources.get(key, 0) for key in ('local_size_bytes', 'local_mem_bytes', 'stack_frame_bytes'))
     local_sm = stack * threads * concurrent/sms
-    local_hit = min(1., capacity/local_sm) if local_sm else l1_hit
-    l1_reads = global_ops-gw + async_ops-bypass + texture
-    cta_unique = 128 * memory.get('mean_cta_unique_lines', 0)
-    if 0 < cta_unique * resident <= capacity and l1_reads:
-        l1_hit = max(l1_hit, 1 - cta_unique/max(cta_unique, l1_reads*width))
-    l2_requests = gw + atom + bypass + l1_reads*(1-l1_hit) + local*(1-local_hit)
-    l2_bytes = grid*l2_requests*width
-    sampled = memory.get('sampled_ctas', 0)
-    shared_ratio = max(1., memory.get('cross_cta_line_sharing_ratio', 0))
-    mean_lines = max(memory.get('mean_cta_unique_lines', 0), memory.get('global_unique_lines', 0)/max(1, sampled))
-    per_cta = 128*mean_lines/shared_ratio if mean_lines else requests*width
-    unique = per_cta*grid
-    wave_per_cta = per_cta
-    wave_sample = memory.get('wave_unique_lines', 0) > 0
-    if wave_sample:
-        wave_per_cta = 128 * memory['wave_mean_cta_unique_lines'] / max(1., memory['wave_cross_cta_sharing_ratio'])
-    wave = min(unique, concurrent*(wave_per_cta + stack*threads))
+    local_hit = (_sample_curve(memory, 'l1_local_read_hit_rates', capacity/resident, KIB)
+                 if local and memory.get('l1_local_read_hit_rates') else min(1., capacity/local_sm) if local_sm else l1_hit)
+    read_cta_bytes = 128*memory.get('read_mean_cta_unique_lines', memory.get('mean_cta_unique_lines', 0))
+    write_cta_bytes = 128*memory.get('global_write_mean_cta_unique_lines', 0)
+    per_cta_read_bytes = 32*(volume['global_read']+volume['tex'])/grid
+    if 0 < (read_cta_bytes+write_cta_bytes)*resident <= capacity and per_cta_read_bytes > 0:
+        l1_hit = max(l1_hit, clip(1.-read_cta_bytes/max(read_cta_bytes, per_cta_read_bytes)))
+    cached = volume['global_read']+volume['tex']+volume['ldgsts']-bypass*grid*sectors['ldgsts']
+    read = 32*(cached*(1-l1_hit)+bypass*grid*sectors['ldgsts']+volume['local_read']*(1-local_hit))
+    write = 32*(volume['global_write']+volume['local_write'])
+    l2_bytes = read+write+32*(volume['atomg']+volume['redg'])
+
+    def footprint(prefix, ctas, fallback):
+        mean_lines = memory.get(prefix+'mean_cta_unique_lines', 0)
+        sharing = prefix+'cross_cta_sharing_ratio' if prefix else 'cross_cta_line_sharing_ratio'
+        ratio = max(1., memory.get(sharing, 1.))
+        wave_key = {'': 'wave_cross_cta_sharing_ratio', 'read_': 'wave_read_cross_cta_sharing_ratio',
+                    'global_write_': 'wave_write_cross_cta_sharing_ratio'}.get(prefix)
+        if ctas == grid and wave_key:
+            ratio = max(ratio, memory.get(wave_key, 1.))
+        return 128*ctas*mean_lines/ratio if mean_lines else fallback
+
+    local_ws = concurrent*max(stack*threads, 128*memory.get('local_mean_cta_unique_lines', 0)) if local else 0.
+    total = footprint('', grid, 32*sum(volume.values()))
+    read_volume = sum(volume[key] for key in ('global_read','ldgsts','tex'))
+    read_unique = footprint('read_', grid, min(total, 32*read_volume))
+    write_unique = footprint('global_write_', grid, min(total, 32*volume['global_write']))
+    dirty_ws = write_unique + (local_ws if lw else 0.)
+    unique = min(total, read_unique+write_unique+32*(volume['atomg']+volume['redg'])) + local_ws
+    wave = min(unique, footprint('wave_', concurrent, total*concurrent/grid) + local_ws)
+    if 'wave_read_mean_cta_unique_lines' in memory and not atom:
+        wave = min(wave, footprint('wave_read_', concurrent, read_unique*concurrent/grid) +
+                   footprint('wave_write_', concurrent, write_unique*concurrent/grid) + local_ws)
     l2_size = hw['l2_cache_bytes']
-    reuse = _sample_curve(memory, 'wave_l2_hit_rates' if wave_sample and memory.get('wave_l2_hit_rates')
-                          else 'l2_hit_rates', l2_size, MIB)
     resident_wave = interpolate(hw['residency'], wave/l2_size)
     resident_total = interpolate(hw['residency'], unique/l2_size)
-    hit = resident_wave
-    floor = unique if state == 'cold' else unique*(1-resident_total)
-    dram = min(l2_bytes, max(floor, l2_bytes*(1-hit)))
-    frac = dram/l2_bytes if l2_bytes else 0.
-    write_fraction = (gw+lw*(1-local_hit)+atom)/l2_requests if l2_requests else 0.
-    amplification = sectors / max(1., memory.get('mean_expected_sectors_per_req') or 4.)
-    scatter = clip((amplification-1)/7) * (1-clip(memory.get('spatial_locality_ratio', 0)))
-    dram_rate = (interpolate(hw['dram_bw'], write_fraction)*hw['dram_bw_scale'] / (clock*1e6)
-                 * (1-scatter*(1-hw['random_factor'])))
-    latency = hw['l2_lat']*(1-frac) + hw['dram_lat']*frac
+    compulsory = (read_unique + (local_ws if local>lw else 0.))*(1. if state=='cold' else 1.-resident_total)
+    dram_read = min(read, max(compulsory, read*(1.-resident_wave)))
+    dram_write = write*max(interpolate(hw['l2_writeback_curve'], dirty_ws/l2_size), 1.-resident_total)
+    dram = dram_read+dram_write
+    l2_rate = interpolate(hw['l2_bw_bpc_curve'], write/max(1e-9, l2_bytes))*hw['l2_bw_scale']
+    amplification = sectors['global_read']/sampled('global_read', 'mean_expected_sectors_per_req', 4.)
+    stride = interpolate(hw['dram_stride_curve'], amplification)
+    locality = clip(memory.get('spatial_locality_ratio', 0.))
+    amp_frac = clip(amplification-1.)
+    random_penalty = amp_frac*(1.-locality)
+    factor = stride*(1.-random_penalty) + hw['random_factor']*random_penalty
+    dram_cycles = (dram_read/max(1e-6, hw['dram_read_bpc']*factor) +
+                   dram_write/max(1e-6, hw['dram_write_bpc']))/hw['dram_bw_scale']
+    latency = hw['l2_lat']+(hw['dram_lat']-hw['l2_lat'])*dram_read/max(1e-9, read)
     loads = global_ops-gw + local-lw + texture + counts['atomic_global']
     load_misses = (global_ops-gw+texture)*(1-l1_hit) + (local-lw)*(1-local_hit) + counts['atomic_global']
-    spaces = dict(global_read=global_ops-gw, global_write=gw, local_read=local-lw, local_write=lw,
-                  ldgsts=async_ops, shared=counts['lsu_shared'], const=counts['lsu_const'], tex=texture,
-                  atomg=counts['atomic_global'], redg=counts['red_global'], atoms=counts['atomic_shared']+counts['red_shared'])
-    return dict(pred_l1_sectors=requests*sectors*grid, pred_l2_bytes=l2_bytes, pred_dram_bytes=dram,
-                pred_l2_hit_rate=1-frac if l2_bytes else 0., l1_capacity=capacity, l1_hit_rate=l1_hit,
+    avg_sectors = sum(volume.values())/max(1e-9, requests*grid)
+    spaces.update(shared=counts['lsu_shared'], const=counts['lsu_const'], atoms=counts['atomic_shared']+counts['red_shared'])
+    return dict(pred_l1_sectors=sum(volume[key] for key in ('global_read','global_write','ldgsts','local_read','local_write','tex')),
+                pred_l2_bytes=l2_bytes, pred_dram_bytes=dram, pred_l2_read_bytes=read, pred_l2_write_bytes=write,
+                pred_dram_read_bytes=dram_read, pred_dram_write_bytes=dram_write,
+                pred_l2_hit_rate=clip(1.-dram_read/l2_bytes) if l2_bytes else 0., l1_capacity=capacity, l1_hit_rate=l1_hit,
                 working_set_bytes=unique, concurrent_working_set_bytes=wave,
                 warp_requests={key: value*grid for key, value in spaces.items()},
-                dram_bw=dram/dram_rate, l2_bw=l2_bytes*clock*1e6/(hw['l2_bw']*hw['l2_bw_scale']),
+                dram_bw=dram_cycles, l2_bw=l2_bytes/l2_rate,
                 load_lat=latency, loads=loads, load_misses=load_misses, local_hit=local_hit, async_ops=async_ops,
-                width=width, lines=lines, sectors=sectors, requests=requests, misses=l2_requests)
+                atomic_sector_tx={op:volume[op] for op in ('atomg','redg')},
+                lines=lines, sectors=avg_sectors, requests=requests)
 
 
 def _raw_interval(summary, hw, counts):
@@ -145,7 +175,7 @@ def _raw_interval(summary, hw, counts):
             max(1, sum(count*len(block) for block, count in weighted)))
 
 
-def _atomics(summary, hw, counts, grid):
+def _atomics(summary, hw, counts, grid, resident, sector_tx):
     memory = summary.get('memory_summary', {})
     lanes = summary.get('dynamic_summary', {}).get('active_lane_efficiency')
     active = 32 * (clip(lanes) if lanes is not None else 1.)
@@ -157,12 +187,21 @@ def _atomics(summary, hw, counts, grid):
         for op, value in dyn['opcode_lanes'].items():
             updates[classify_opcode(op).unit] += value/original
     hotspots = max(1., memory.get('global_atomic_effective_hotspots', 1))
-    rate = interpolate(hw['atomic'], hotspots)
     phase = clip(memory.get('atomic_phase_overlap', 1))
-    rate = min(hw['atomic'][-1][1], rate*(phase + (1-phase)*hw['stagger_gain']))
-    red_rate = rate * interpolate(hw['red_gain'], hotspots)
+    stagger = phase + (1-phase)*hw['stagger_gain']
+    concurrency = min(resident, grid/hw['sm_count'])
+    aggregate = word = sector = 0.
+    for op, unit in [('atomg','atomic_global'), ('redg','red_global')]:
+        curve = hw[op+'_curve']
+        targets, uniform = curve[-1]
+        uniform = interpolate([(1,hw[op+'_c1_uniform_rate']), (6,uniform)], concurrency)
+        rate = interpolate([*curve[:-1], (targets,uniform)], hotspots)
+        work = updates[unit]*grid
+        aggregate += work/min(uniform, rate*stagger)
+        word += work*memory.get('global_atomic_top1_share', 0.)/(curve[0][1]*stagger)
+        sector += sector_tx[op]*memory.get('global_atomic_sector_top1_share', 0.)/(hw[op+'_sector_1sec_rate']*stagger)
     shared_rate = interpolate(hw['shared_atomic'], memory.get('shared_atomic_effective_hotspots', 1))
-    return ((updates['atomic_global']/rate + updates['red_global']/red_rate)*grid,
+    return (max(aggregate, word, sector),
             (updates['atomic_shared']+updates['red_shared'])/shared_rate)
 
 
@@ -182,7 +221,13 @@ def _services(summary, hw, counts, issued, uniform, traffic, details, exact, slo
     bar = (counts['sync_bar']-details['warp_bar'])/warps * (hw['bar']+hw['bar_skew']*(1-1/skew)) if warps > 1 else 0.
     global_fence = details['global_fence'] if exact else counts['sync_membar']
     membar = ((counts['sync_membar']-global_fence)*hw['membar'][0]+global_fence*hw['membar'][1])/warps
-    atomic, atoms = _atomics(summary, hw, counts, grid)
+    atomic, atoms = _atomics(summary, hw, counts, grid, slots, traffic['atomic_sector_tx'])
+    mlp = summary.get('cfg_analysis', {}).get('bb_load_mlp', {})
+    weights = list(zip(summary.get('bb_start_pcs', []), summary.get('dynamic', {}).get('bb_warp_exec', [])))
+    if not weights:
+        weights = [(start, 1) for start in mlp]
+    mlp_per_warp = (sum(count*mlp.get(start, mlp.get(str(start), 1.)) for start, count in weights)
+                    /max(1, sum(count for _, count in weights))) or 1.
     service, exposed = [0.], [0.]
     mix = hw['overlap']
     issue = max((issued-uniform)/4, counts['uniform']/hw['rates']['uniform'])
@@ -204,23 +249,18 @@ def _services(summary, hw, counts, issued, uniform, traffic, details, exact, slo
         math_pipe = scalar+tensor - min(scalar,tensor)*clip(tensor_gain)
         int_gain = (fp32*mix['fp32','int32']+tensor*mix['tensor_fp16','int32'])/max(1., math_pipe)
         math_pipe += integer - min(integer,math_pipe)*clip(int_gain)
-        compute = max(issue, math_pipe, critical_service(issued*raw/warps, warps, size), pipes.get('uniform', 0.))
+        compute = ready_queue_cycles(max(issue, math_pipe), issued*raw/4, resident/4)
         core = max(compute, lsu, tensor+shared-min(tensor,shared)*mix['tensor_fp16','lsu_shared'], atoms)
         loads, async_ops = traffic['loads'], traffic['async_ops']
-        sched_warps = max(1., resident/4)
-        between = compute/max(1., loads+async_ops)
-        independent = min(hw['mshr_slots'], sched_warps*(1+between/traffic['load_lat']) + async_ops/max(1., loads))
-        fraction = 1/max(1., independent)
-        active_schedulers = min(4, warps)
-        misses_per_scheduler = traffic['load_misses'] / active_schedulers
-        concurrency = min(hw['mshr_slots']/active_schedulers, sched_warps)
-        scoreboard = max(0., misses_per_scheduler*traffic['load_lat']/concurrency - between*loads)
-        slots_used = min(hw['mshr_slots'], resident*(1+async_ops/max(1., loads)))
-        outstanding = traffic['pred_dram_bytes']/grid/traffic['width']*hw['dram_lat']/slots_used
-        latency = max(scoreboard, outstanding-core, 0.)
+        active_schedulers = min(4, resident)
+        sched_warps = resident/active_schedulers
+        in_flight = min(hw['mshr_slots']/active_schedulers, sched_warps*mlp_per_warp + async_ops/max(1., loads))
+        load_work = (loads-traffic['load_misses'])*hw['l1_lat'] + traffic['load_misses']*traffic['load_lat']
+        overlap_core = core*(1.-1./max(1., sched_warps))
+        latency = max(0., load_work/(active_schedulers*in_flight)-overlap_core)
         sync_bar, sync_membar = bar/size, membar/size
         service.append(max(1., core+latency+sync_bar+sync_membar))
-        exposed.append(fraction)
+        exposed.append(latency/service[-1])
     components = dict(compute=compute, issue=issue, tensor=tensor, fp64=fp64, sfu=sfu, lsu=lsu, lsu_shared=shared,
                       latency_exposed=latency, sync_bar=sync_bar, sync_membar=sync_membar, atomic_shared=atoms)
     return service, exposed, components, atomic
@@ -253,6 +293,17 @@ def predict_kernel(summary, hw, *, l2_state=None, clock_mhz=None, dse_overrides=
     grid, warps = config.get('grid_ctas', original), math.ceil(threads/32)
     counts, issued, uniform, details, exact, unknown = _account(summary, original, warps, static)
     result['unsupported_opcodes'] = unknown
+    if unknown:
+        total_execs = sum(summary['dynamic_summary']['executed_opcodes'].values())/original if exact and not static else issued
+        share = details['unknown_execs']/max(1/original, total_execs)
+        result['dse_validity_reasons'].append('unknown opcodes: ' + ', '.join(sorted(unknown)))
+        if not static and share >= .05:
+            validity = 'unsupported'
+        elif validity != 'unsupported':
+            validity = 'degraded_unknown_opcode'
+        result.update(dse_validity=validity, knob_validity=dict.fromkeys(knob, False))
+        if validity == 'unsupported' and not allow_unsupported:
+            return result
     resources = summary.get('resources', {})
     regs = resources.get('num_regs', resources.get('registers', 0))
     limit = config.get('max_regs_per_thread', regs)
@@ -280,7 +331,7 @@ def predict_kernel(summary, hw, *, l2_state=None, clock_mhz=None, dse_overrides=
     memory = max(traffic['l2_bw'], traffic['dram_bw'])
     cycles = simulate_128sm_schedule(weights, grid, sms, resident, service, exposed, memory/grid, atomic/grid)
     local_floor = service[-1]*grid/sms
-    ideal = max(local_floor, memory)+min(local_floor, memory)*exposed[-1]
+    ideal = max(local_floor, memory)
     components = {key: value*grid/sms for key, value in components.items()}
     components.update(atomic_global=atomic, l2_bw=traffic['l2_bw'], dram_bw=traffic['dram_bw'],
                       tail_wave_loss=max(0., cycles-max(atomic, ideal)))
@@ -291,6 +342,7 @@ def predict_kernel(summary, hw, *, l2_state=None, clock_mhz=None, dse_overrides=
         reasons.append('register_cap_recompilation_spills')
         result['knob_validity']['max_regs_per_thread'] = False
     result.update({key: traffic[key] for key in ('pred_l1_sectors', 'pred_l2_bytes', 'pred_dram_bytes', 'pred_l2_hit_rate',
+                  'pred_l2_read_bytes', 'pred_l2_write_bytes', 'pred_dram_read_bytes', 'pred_dram_write_bytes',
                   'l1_capacity', 'l1_hit_rate', 'working_set_bytes', 'concurrent_working_set_bytes', 'warp_requests')})
     result.update(status='ok', predicted_cycles=cycles, predicted_ms=cycles/(clock*1000),
                   boost_ms_range=[cycles/(freq*1000) for freq in reversed(config['boost_mhz'])],

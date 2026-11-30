@@ -29,6 +29,11 @@ def _analyze_function(function):
     return specs, static, cfg
 
 
+def _loop_reasons(cfg):
+    return [reason for key, reason in [('persistent_queue_loops', 'persistent queue loop in CFG'),
+                                        ('spin_loops', 'cross-CTA spin-lock / polling loop in CFG')] if cfg.get(key)]
+
+
 def _enrich(document):
     functions = document.setdefault('functions', {})
     analyzed = {}
@@ -98,10 +103,8 @@ def _enrich(document):
                 launch.get('dynamic_shared_bytes', 0), threads_per_block=threads)
         else:
             effective = None
-        reasons = []
-        if cfg.get('persistent_queue_loops'):
-            reasons.append('persistent queue loop in CFG')
-        elif dynamic_warp and any(
+        reasons = _loop_reasons(cfg)
+        if dynamic_warp and any(
             20 * sum(work_by_pc[pc] for block in loop['blocks'] for pc in cfg['blocks'][block]) >= dynamic_warp
             for loop in cfg.get('timing_sensitive_loops', [])
         ):
@@ -163,7 +166,7 @@ def _enrich(document):
     return document
 
 
-def run_stage1(cmd, out_json, profile_from_start=False, max_mem_packets=65536, env=None):
+def run_stage1(cmd, out_json, profile_from_start=False, max_mem_packets=65536, env=None, mem_sample_stride=1):
     """Run a command under NVBit, then enrich its bounded JSON summary."""
     output = Path(out_json).resolve()
     if not TOOL.is_file():
@@ -177,6 +180,7 @@ def run_stage1(cmd, out_json, profile_from_start=False, max_mem_packets=65536, e
         'V9_SUMMARY_OUT': str(output),
         'V9_PROFILE_FROM_START': '1' if profile_from_start else '0',
         'V9_MAX_MEM_PACKETS': str(max_mem_packets),
+        'V9_MEM_SAMPLE_STRIDE': str(max(1, int(mem_sample_stride))),
     })
     child_env['PATH'] = '/usr/local/cuda/bin:' + child_env.get('PATH', '')
     child_env['NVDISASM'] = '/usr/local/cuda/bin/nvdisasm'
@@ -211,6 +215,6 @@ def summarize_static_fallback(sass_text, resources, grid_dim, block_dim,
         'resources': parsed_resources, 'static_opcodes': dict(Counter(spec.opcode for spec in specs)),
         'pc_units': {spec.pc if spec.pc is not None else index * 16: spec.unit for index, spec in enumerate(specs)},
         'unknown_dynamic_fields': list(UNKNOWN_DYNAMIC_FIELDS), 'confidence': 'low',
-        'dse_validity': 'unsupported' if cfg['persistent_queue_loops'] else 'reusable',
-        'dse_validity_reasons': ['persistent queue loop in CFG'] if cfg['persistent_queue_loops'] else [],
+        'dse_validity': 'unsupported' if _loop_reasons(cfg) else 'reusable',
+        'dse_validity_reasons': _loop_reasons(cfg),
     }

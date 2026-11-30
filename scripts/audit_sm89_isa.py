@@ -110,7 +110,7 @@ def main():
     for path, row in report['sources'].items():
         markdown.append(f"| `{path}` | {row['architecture']} | {row['functions_sampled']} | {row['instruction_count']} | {row['coverage_ratio']:.2%} |")
     markdown.extend(['', f"Unsupported opcodes (all sources): `{report['unsupported_opcodes']}`", ''])
-    directory = ROOT / 'results/v9_0'
+    directory = ROOT / 'results/v9_2'
     outputs = {'sm89_isa_audit.json': json.dumps(report, sort_keys=True, indent=2) + '\n',
                'SM89_ISA_AUDIT.md': '\n'.join(markdown)}
     for name, content in outputs.items():

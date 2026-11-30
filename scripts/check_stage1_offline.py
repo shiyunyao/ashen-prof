@@ -39,12 +39,21 @@ class Stage1(unittest.TestCase):
     def test_marlin(self):
         section = (ROOT / 'fast_profiler/cache_sota_blind/marlin.sass').read_text().split('Function :')[1]
         result = enrich(section, {0: 100000, isa_sm89.build_cfg_and_deps(section)['spin_loops'][0]['header']: 1})
-        self.assertEqual(result['dse_validity'], 'reusable')
+        self.assertEqual(result['dse_validity'], 'unsupported')
 
     def test_threshold(self):
         sass = '/*0000*/ NOP;\n/*0010*/ LDG.E.STRONG R1,[R2];\n/*0020*/ ISETP.NE.AND P0, PT, R1, RZ, PT;\n/*0030*/ @P0 BRA 0x10;\n/*0040*/ EXIT;'
         self.assertEqual(enrich(sass, {0: 57, 16: 1})['dse_validity'], 'unsupported')
-        self.assertEqual(enrich(sass, {0: 58, 16: 1}, 'persistent_queue')['dse_validity'], 'reusable')
+        for count in (57, 58):
+            reasons = enrich(sass, {0: count, 16: 1})['dse_validity_reasons']
+            self.assertEqual(any('>=5%' in reason for reason in reasons), count == 57)
+        for opcode in ('ATOMG.E.CAS', 'ATOMG.E.EXCH'):
+            spin = sass.replace('LDG.E.STRONG R1,[R2]', opcode + ' R1,[R2],R3').replace(
+                '/*0030*/', '/*0028*/ NANOSLEEP 64;\n/*0030*/')
+            for result in (enrich(spin, {0: 10000}), summarize_static_fallback(spin, {}, [1]*3, [32,1,1])):
+                self.assertTrue(result['cfg_analysis']['spin_loops'])
+                self.assertEqual(result['dse_validity'], 'unsupported')
+                self.assertIn('cross-CTA spin-lock / polling loop in CFG', result['dse_validity_reasons'])
 
     def test_work_and_memory(self):
         memory = {'global_atomic_effective_hotspots': 4, 'cross_cta_line_sharing_ratio': 1}

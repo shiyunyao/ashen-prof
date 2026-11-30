@@ -106,6 +106,23 @@ template<int mode> struct Stream {
         return sum;
     }
 };
+template<int mode> struct VecStream {
+    __device__ static U run(Args args) {
+        auto data=reinterpret_cast<uint4*>(args.data);
+        U count=args.words/4, sum=0;
+        for(int iter=0;iter<args.iters;++iter) for(U index=tid();index<count;index+=width()) {
+            if(mode==1 || (mode==2 && ((index/32)&1))) {
+                U base=4*index+iter;
+                asm volatile("st.global.wb.v4.u32 [%0],{%1,%2,%3,%4};"::"l"(data+index),"r"(base),"r"(base+1),"r"(base+2),"r"(base+3):"memory");
+            } else {
+                uint4 val;
+                asm volatile("ld.global.cg.v4.u32 {%0,%1,%2,%3},[%4];":"=r"(val.x),"=r"(val.y),"=r"(val.z),"=r"(val.w):"l"(data+index):"memory");
+                sum+=val.x+val.y+val.z+val.w;
+            }
+        }
+        return sum;
+    }
+};
 template<int mode,int size=1> struct Space {
     __device__ static U run(Args args) {
         __shared__ volatile U banks[1024]; volatile U local[size];
@@ -148,14 +165,17 @@ __global__ void prepare(U *data,U words,int layout,U stride) {
         else data[pos]=pos*1664525u+1013904223u;
     }
 }
-template<int ilp,bool random=false,bool tlb=false> struct Chase {
+template<int ilp,bool random=false,bool tlb=false,bool ca=false> struct Chase {
     __device__ static U run(Args args) {
         U pos[ilp],mask=args.words-1;
         #pragma unroll
         for(int slot=0;slot<ilp;++slot) { U start=(tid()+slot*width())&mask; pos[slot]=random?permute(start,mask):tlb?(threadIdx.x&31):start; }
         for(int iter=0;iter<args.iters/ilp;++iter) {
             #pragma unroll
-            for(int slot=0;slot<ilp;++slot) asm volatile("ld.global.cg.u32 %0,[%1];":"=r"(pos[slot]):"l"(args.data+pos[slot]));
+            for(int slot=0;slot<ilp;++slot) {
+                if constexpr(ca) asm volatile("ld.global.ca.u32 %0,[%1];":"=r"(pos[slot]):"l"(args.data+pos[slot]));
+                else asm volatile("ld.global.cg.u32 %0,[%1];":"=r"(pos[slot]):"l"(args.data+pos[slot]));
+            }
         }
         U sum=0; for(int slot=0;slot<ilp;++slot) sum+=pos[slot]; return sum;
     }
@@ -214,6 +234,7 @@ struct Case {
     string name; int axis; Kernel kernel; int grid=128,block=256,iters=128,param=1,bytes=0,shared=0;
     int carve=-1,resident=0,layout=Values,flush=0,ilp=1,scale=1; string unit="lane_ops";
     bool reset=false,texture=false,stream=false,warp_op=false,skew=false;
+    U chain_stride=0;
 };
 std::vector<Case> catalogue() {
     std::vector<Case> cases; int axis=1;
@@ -257,6 +278,14 @@ std::vector<Case> catalogue() {
         for(int idx=0;idx<4;++idx) { auto &item=add(string("mem_mshr_")+(random?"random_":"contig_")+std::to_string(1<<idx),kernels[idx]); item.ilp=1<<idx; item.layout=random?Random:Contig; item.bytes=256*MiB; item.iters=2048; item.unit="u32_loads"; }
     }
     for(int kb:{4,64,2048}) { auto &item=add("mem_tlb_"+std::to_string(kb)+"k",bench<Chase<1,false,true>>); item.bytes=256*MiB; item.layout=Page; item.param=kb*KiB/4; item.iters=65536; item.grid=1; item.block=32; item.unit="u32_loads"; }
+    stream("mem_l2_vec_read_16m",bench<VecStream<0>>,16*MiB,16);
+    stream("mem_l2_vec_write_16m",bench<VecStream<1>>,16*MiB,16);
+    stream("mem_l2_vec_rw_16m",bench<VecStream<2>>,16*MiB,16);
+    auto &async=add("mem_l2_ldgsts_16m",bench<Async<4>>); async.grid=512; async.iters=512;
+    async.bytes=16*MiB; async.shared=16*async.block*4; async.scale=16; async.unit="bytes";
+    for(int mb:{32,48,64,72,96}) stream("mem_write_"+std::to_string(mb)+"m",bench<Stream<1>>,mb*MiB,2);
+    auto &l1=add("mem_l1_lat_32k",bench<Chase<1,false,false,true>>); l1.bytes=32*KiB; l1.layout=Random;
+    l1.iters=65536; l1.grid=1; l1.block=32; l1.unit="u32_loads"; l1.chain_stride=1;
     axis=4;
     add("sync_bar_aligned",bench<Sync<0>>); add("sync_bar_staggered",bench<Sync<1>>);
     add("sync_membar_block",bench<Sync<2>>).bytes=MiB; add("sync_membar_global",bench<Sync<3>>).bytes=MiB;
@@ -265,6 +294,11 @@ std::vector<Case> catalogue() {
     atom("atomg_uniform",bench<Atomic<0>>,32768); atom("atomg_staggered",bench<Atomic<3>>,256);
     atom("redg_hotspot_1",bench<Atomic<1>>,1); atom("redg_uniform",bench<Atomic<1>>,32768);
     atom("atoms_hotspot_1",bench<Atomic<2>>,1); atom("atoms_hotspot_32",bench<Atomic<2>>,32);
+    for(bool reduction:{false,true}) for(int targets:{1,2,4,16,64,256,32768}) for(int ctas:{1,2,6}) {
+        atom(string(reduction?"redg":"atomg")+"_h"+std::to_string(targets)+"_c"+std::to_string(ctas),
+             reduction?bench<Atomic<1>>:bench<Atomic<0>>,targets);
+        cases.back().grid=128*ctas;
+    }
     axis=5;
     auto occ=[&](string name,int grid,int resident,int shared,int order) { auto &item=add(name,bench<Occupancy>); item.grid=grid; item.block=128; item.shared=shared*KiB; item.resident=resident; item.param=order; item.skew=order!=0; item.iters=2048; };
     for(int grid:{255,256,257}) occ("wave_"+std::to_string(grid),grid,2,44,0);
@@ -284,7 +318,7 @@ void run(Case item,int warm,int repeats,bool profile) {
     Args args{}; args.iters=item.iters; args.words=item.bytes/4; args.param=item.param;
     U threads=item.grid*item.block; U *eviction=nullptr;
     CHECK(cudaMalloc(&args.out,threads*4)); CHECK(cudaMalloc(&args.ticks,item.grid*sizeof(Tick)));
-    if(item.bytes) { CHECK(cudaMalloc(&args.data,item.bytes)); if(!item.reset) prepare<<<512,256>>>(args.data,args.words,item.layout,item.layout==Page?item.param:threads*item.ilp); }
+    if(item.bytes) { CHECK(cudaMalloc(&args.data,item.bytes)); if(!item.reset) prepare<<<512,256>>>(args.data,args.words,item.layout,item.layout==Page?item.param:item.chain_stride?item.chain_stride:threads*item.ilp); }
     if(item.flush) { CHECK(cudaMalloc(&eviction,192*MiB)); }
     cudaArray_t array=nullptr;
     if(item.texture) { cudaResourceDesc res{}; auto format=cudaCreateChannelDesc<float4>();
@@ -309,7 +343,7 @@ void run(Case item,int warm,int repeats,bool profile) {
     if(profile) CHECK(cudaProfilerStop());
     std::vector<U> output(threads); CHECK(cudaMemcpy(output.data(),args.out,threads*4,cudaMemcpyDeviceToHost));
     Tick hash=14695981039346656037ull; auto digest=[&](U val){ hash=(hash^val)*1099511628211ull; }; for(auto val:output) digest(val);
-    if(item.reset || item.name.find("mem_write_")==0 || item.name.find("mem_rw_")==0) { U tail; CHECK(cudaMemcpy(&tail,args.data+args.words-1,4,cudaMemcpyDeviceToHost)); digest(tail); CHECK(cudaMemcpy(&tail,args.data,4,cudaMemcpyDeviceToHost)); digest(tail); }
+    if(item.reset || item.name.find("mem_write_")==0 || item.name.find("mem_rw_")==0 || item.name.find("mem_l2_vec_write_")==0 || item.name.find("mem_l2_vec_rw_")==0) { U tail; CHECK(cudaMemcpy(&tail,args.data+args.words-1,4,cudaMemcpyDeviceToHost)); digest(tail); CHECK(cudaMemcpy(&tail,args.data,4,cudaMemcpyDeviceToHost)); digest(tail); }
     Tick work=Tick(threads)*item.iters*item.scale/(item.warp_op?32:1); if(item.stream) work=Tick(item.bytes)*item.iters; if(item.skew) work+=work/8*7; if(item.unit=="jobs") work=item.iters;
     std::cout<<"{\"case\":\""<<item.name<<"\",\"axis\":"<<item.axis<<",\"grid\":"<<item.grid<<",\"block\":"<<item.block<<",\"work_items\":"<<work<<",\"cycles_mean\":"<<mean(cycles)<<",\"cycles_std\":"<<deviation(cycles)<<",\"ms_mean\":"<<mean(ms)<<",\"ms_std\":"<<deviation(ms)<<",\"repeats\":"<<repeats<<",\"warmup\":"<<warm<<",\"active_ctas_per_sm\":"<<active<<",\"checksum_hex\":\""<<std::hex<<hash<<std::dec<<"\",\"metadata\":"<<metadata(item)<<"}\n";
     CHECK(cudaEventDestroy(begin)); CHECK(cudaEventDestroy(end)); if(args.tex) CHECK(cudaDestroyTextureObject(args.tex)); if(array) CHECK(cudaFreeArray(array)); CHECK(cudaFree(eviction)); CHECK(cudaFree(args.data)); CHECK(cudaFree(args.out)); CHECK(cudaFree(args.ticks));

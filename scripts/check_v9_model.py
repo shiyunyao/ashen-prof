@@ -5,12 +5,14 @@ import copy
 import json
 import math
 import sys
+from statistics import median
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from fast_profiler._v9_calibration import KIB, interpolate
 from fast_profiler.vprof_v9 import load_hw_v9, predict_kernel
-from fast_profiler._v9_schedule import critical_service
+from fast_profiler._v9_schedule import critical_service, ready_queue_cycles, simulate_128sm_schedule
 from fast_profiler.vprof_v9 import _account, _raw_interval, _traffic
 from collections import Counter
 
@@ -22,20 +24,39 @@ def require(condition, message):
 
 def main():
     hw = load_hw_v9()
-    assert hw['clock_mhz'] == 2535 and hw['boost_mhz'] == (2535, 2805)
+    data = json.loads((ROOT/'results/hw_params_4090_v9_2.json').read_text())
+    assert hw['clock_mhz'] == median(metrics['sm__cycles_elapsed.avg.per_second']['value']/1e6
+                                     for metrics in data['ncu'].values() if 'sm__cycles_elapsed.avg.per_second' in metrics)
+    assert hw['clock_mhz_std'] > 0 and hw['l1_lat'] >= 25
+    assert load_hw_v9(ROOT/'results/hw_params_4090_v9.json')['l1_lat'] == 35
+    for population in (.5, 1, 1.5, 2, 16):
+        def rho(count):
+            return 1-1/sum(math.perm(count, busy)/2**busy for busy in range(count+1))
+        low = math.floor(population)
+        expected = rho(low)+(population-low)*(rho(low+1)-rho(low))
+        assert math.isclose(ready_queue_cycles(10, 30, population), 10/expected)
+    assert simulate_128sm_schedule(None, 1, 1, 1, [0,20], [0,1], 15) == 20
     banks = dict(hw['bank_curve'])
     assert banks[1] == 1 and math.isclose(banks[32], 32, abs_tol=.05)
     mixed = {'executed_opcodes': {'HMMA.1688.F32': 8, 'HMMA.16816.F32': 4}, 'total_warp_insts': 12}
     counts, issued, *_ = _account({'dynamic_summary': mixed}, 1, 1, False)
     assert counts['tensor_fp16'] == 8 and issued == 12
     for sectors, expected, locality, scatter in [(4, 4, 0, 0), (8, 8, 0, 0), (16, 16, 0, 0),
-                                                (32, 4, 0, 1), (32, 4, .5, .5)]:
+                                                (6, 4, 0, .5), (8, 4, 0, 1), (32, 4, 0, 1), (32, 4, .5, .5)]:
         memory = dict(mean_sectors_per_req=sectors, mean_expected_sectors_per_req=expected,
                       mean_lines_per_req=sectors, spatial_locality_ratio=locality)
         traffic = _traffic({'memory_summary': memory}, hw, Counter(lsu_global=1), Counter(), True,
                            1, 32, 1, 32*KIB, 'cold', hw['clock_mhz'])
-        effective_bw = traffic['pred_dram_bytes'] / traffic['dram_bw'] * hw['clock_mhz'] * 1e6
-        assert math.isclose(effective_bw, hw['dram_bw'][0][1] * (1-scatter*(1-hw['random_factor'])))
+        effective_bw = traffic['pred_dram_bytes'] / traffic['dram_bw']
+        stride = interpolate(hw['dram_stride_curve'], sectors/expected)
+        factor = stride*(1-scatter) + hw['random_factor']*scatter
+        assert math.isclose(effective_bw, hw['dram_read_bpc']*factor)
+    memory = {'by_space': {'global_read': {'mean_sectors_per_req': 1}, 'local_write': {'mean_sectors_per_req': 16}},
+              'l1_global_read_hit_rates': {'4k': 0., '8k': 1.}, 'l1_local_read_hit_rates': {'4k': 1.}}
+    traffic = _traffic({'memory_summary': memory}, hw, Counter(lsu_global=1, lsu_local=1), Counter(lsu_local_writes=1),
+                       True, 2, 32, 2, 8*KIB, 'warm', hw['clock_mhz'])
+    assert traffic['pred_l1_sectors']==34 and traffic['pred_l2_read_bytes']==64 and traffic['pred_l2_write_bytes']==1024
+    assert traffic['pred_dram_read_bytes']==0 and traffic['pred_l2_hit_rate']==1
     assert critical_service(80, 4, 1) == 80 and critical_service(80, 4, 2) == 40
     assert critical_service(80, 5, 2) == 80
     chain = {'bb_start_pcs': [32, 0], 'dynamic': {'bb_warp_exec': [0, 100]},
@@ -114,6 +135,12 @@ def main():
     unknown['static']['unsupported_opcodes'] = {'XYZ.UNKNOWN': 1}
     out = predict_kernel(unknown, hw)
     require(out['unsupported_opcodes'] and out['confidence'] == 'low', 'unknown opcode was silently accepted')
+    for count, validity in [(4,'degraded_unknown_opcode'), (5,'unsupported')]:
+        unknown['dynamic_summary']['executed_opcodes'] = {'NOP': 100-count, 'XYZ.UNKNOWN': count}
+        out = predict_kernel(unknown, hw)
+        assert out['dse_validity']==validity and out['confidence']=='low'
+        assert (out['predicted_cycles'] is None)==(count==5)
+        assert any('XYZ.UNKNOWN' in reason for reason in out['dse_validity_reasons'])
 
     fallback = {'mode': 'static_fallback', 'launch': {'grid_dim': [128,1,1], 'block_dim': [128,1,1]},
                 'resources': {'registers': 16}, 'static': {'unit_counts': {'fp32': 4}, 'instruction_count': 4,

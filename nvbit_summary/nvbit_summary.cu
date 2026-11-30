@@ -28,7 +28,7 @@ struct Context {
 std::recursive_mutex mutex;
 std::unordered_map<CUcontext,Context*> contexts;
 Json& document = *new Json(Json::object({{"schema_version","v1"},{"functions",Json::object()},{"kernels",Json::array()}}));
-unsigned max_packets=65536;
+unsigned max_packets=262144, mem_sample_stride=1;
 bool from_start=false;
 std::atomic<bool> active{false};
 thread_local bool internal=false, capturing=false;
@@ -193,7 +193,9 @@ void reset(Context& state, const Function& info, unsigned grid) {
     cfg.grid_ctas=grid; cfg.tail_stride=grid<=64 ? 1 : 1+(grid-33)/32;
     cfg.max_mem_packets=max_packets;
     auto slots=grid<=64 ? grid : 33+(grid-33)/cfg.tail_stride;
-    cfg.per_cta_pkt_cap=std::max(1u,max_packets/slots);
+    cfg.per_cta_space_cap=std::max(128u,max_packets/std::max(1u,slots));
+    cfg.mem_sample_stride=mem_sample_stride;
+    for (auto& counts : cfg.cta_space_ops) std::fill(std::begin(counts),std::end(counts),0);
     std::fill_n(cfg.bb_warp_exec,info.blocks,0); std::fill_n(cfg.bb_active_lanes,info.blocks,0);
     std::fill_n(cfg.pred_on_warps,info.preds,0); std::fill_n(cfg.pred_on_lanes,info.preds,0);
     std::fill_n(cfg.cta_work_insts,512,0); std::fill_n(cfg.warp_work_in_cta,32,0);
@@ -208,6 +210,8 @@ void nvbit_at_init() {
     output=getenv("V9_SUMMARY_OUT");
     if (auto* value=getenv("V9_PROFILE_FROM_START")) from_start=atoi(value)!=0;
     if (auto* value=getenv("V9_MAX_MEM_PACKETS")) max_packets=strtoul(value,nullptr,10);
+    if (auto* value=getenv("V9_MEM_SAMPLE_STRIDE"))
+        mem_sample_stride=std::min<long long>(UINT32_MAX,std::max(1ll,strtoll(value,nullptr,10)));
 }
 void nvbit_at_ctx_init(CUcontext ctx) {
     std::lock_guard<std::recursive_mutex> guard(mutex);

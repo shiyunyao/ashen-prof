@@ -56,6 +56,8 @@ class IsaChecks(unittest.TestCase):
             self.assertTrue(classify_opcode(opcode).is_control)
 
     def test_lines_and_unknowns(self):
+        spec = classify_opcode('NOTREAL.X')
+        self.assertEqual((spec.unit, spec.supported), ('unknown', False))
         for guard in ('@P6', '@!P0', '@UP3', '@!UP2'):
             spec = classify_instruction(f' /*00a0*/ {guard} LDL.LU R0, [R1] ; /* 0x1234 */')
             self.assertEqual((spec.pc, spec.predicate, spec.is_predicated, spec.operands), (160, guard, True, 'R0, [R1]'))
@@ -101,6 +103,8 @@ class IsaChecks(unittest.TestCase):
             effective_resources(dict(registers=0, static_shared_bytes=0))
 
     def test_loops(self):
+        loads = build_cfg_and_deps('LDG R0,[R4];\nIMAD R2,R0,R4,R5;\nLDG R3,[R2];\nLDG R6,[R7];')
+        self.assertEqual(loads['bb_load_mlp'], {0: 1.5})
         body = '/*0010*/ LDG.E.STRONG.GPU R1, [UR2];\n/*0020*/ ISETP.NE.AND P0, PT, R1, RZ, PT;\n'
         code = '/*0000*/ MOV R2, RZ;\n' + body + '/*0030*/ @!P0 BRA 0x10;\n/*0040*/ EXIT;'
         cfg = build_cfg_and_deps(code)

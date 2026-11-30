@@ -135,7 +135,7 @@ def tensor_shape_rate_scale(opcode):
 def classify_opcode(opcode):
     opcode = opcode.upper()
     base, *mods = opcode.split('.')
-    unit = PIPES.get(base, 'nop_misc')
+    unit = PIPES.get(base, 'unknown')
     if base == 'HMMA':
         unit = 'tensor_' + next((mod.lower() for mod in mods if mod in ('TF32', 'BF16')), 'fp16')
     if base == 'IMMA' and any(mod in ('S4', 'U4') for mod in mods):
@@ -277,7 +277,8 @@ def _natural_loops(blocks, edges):
             return (spec.unit in ('atomic_global', 'red_global') or
                     (spec.base in ('LD', 'LDG') and spec.is_strong_memory))
         bookkeeping = {'BRA', 'JMP', 'BSSY', 'BSYNC', 'YIELD', 'NANOSLEEP', 'NOP', 'ISETP', 'UISETP',
-                       'PLOP3', 'LOP3', 'IADD3', 'UIADD3', 'MOV', 'UMOV', 'R2UR', 'S2R', 'CS2R', 'CCTL'}
+                       'PLOP3', 'LOP3', 'IADD3', 'UIADD3', 'MOV', 'UMOV', 'R2UR', 'S2R', 'CS2R', 'CCTL',
+                       'IMAD', 'LEA', 'ULDC', 'SEL', 'SHFL', 'VOTE'}
         latch = blocks[tail][-1]
         conditional = latch.base in ('BRA', 'JMP') and latch.is_predicated
         conditional_exit_backedge = any(source in members and target == head and edge_kind == 'branch'
@@ -285,13 +286,15 @@ def _natural_loops(blocks, edges):
                                             spec.base in ('BRA', 'JMP') and spec.is_predicated and
                                             _target(spec) not in members for spec in body)
         memory_poll = False
-        if conditional and any(map(polling, body)):
+        if any(map(polling, body)):
             dependent = {spec.pc for spec in body if polling(spec) and spec.unit != 'red_global'}
             for writer, reader, _ in _deps(sorted(body, key=lambda spec: spec.pc)):
                 if writer in dependent:
                     dependent.add(reader)
-            memory_poll = latch.pc in dependent
-        spin = head <= tail and kind == 'branch' and conditional and memory_poll and all(
+            memory_poll = conditional and latch.pc in dependent or any(
+                blocks[source][-1].pc in dependent and blocks[source][-1].is_predicated
+                for source, target, _ in edges if source in members and target not in members)
+        spin = head <= tail and kind == 'branch' and memory_poll and all(
             polling(spec) or spec.base in bookkeeping or spec.is_sync for spec in body)
         ticket_handoff = (any(spec.base in ('ATOM', 'ATOMG') and 'ADD' in spec.opcode.split('.') for spec in body)
                           and {'STS', 'LDS', 'BAR'} <= {spec.base for spec in body})
@@ -331,10 +334,21 @@ def build_cfg_and_deps(section):
             block = blocks[spec.pc] = []
         block.append(spec)
     edges, raw = [], []
+    bb_load_mlp = {}
     order = list(blocks)
     for index, start in enumerate(order):
         block = blocks[start]
-        raw.extend(_deps(block))
+        parents = defaultdict(list)
+        for writer, reader, register in _deps(block):
+            raw.append((writer, reader, register))
+            parents[reader].append(writer)
+        depths = {}
+        loads = 0
+        for spec in block:
+            load = spec.unit in ('lsu_global', 'lsu_local', 'lsu_tex') and spec.has_return_value
+            loads += load
+            depths[spec.pc] = load + max((depths[parent] for parent in parents[spec.pc]), default=0)
+        bb_load_mlp[start] = max(1., loads / max(1, max(depths.values())))
         last = block[-1]
         kind = 'branch' if last.base in BRANCH else 'call' if last.base == 'CALL' else 'exit' if last.base in EXIT else None
         if kind:
@@ -347,6 +361,6 @@ def build_cfg_and_deps(section):
     persistent_queue_loops = [loop for loop in loops if loop['is_persistent_queue']]
     return dict(blocks={start: [spec.pc for spec in block] for start, block in blocks.items()},
                 edges=edges, raw_dependencies=raw, loops=loops, spin_loops=spin_loops,
-                persistent_queue_loops=persistent_queue_loops,
+                persistent_queue_loops=persistent_queue_loops, bb_load_mlp=bb_load_mlp,
                 timing_sensitive_loops=list({(loop['header'], loop['latch']): loop
                                              for loop in spin_loops + persistent_queue_loops}.values()))

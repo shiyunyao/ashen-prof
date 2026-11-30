@@ -47,7 +47,9 @@ extern "C" __device__ __noinline__ void sample_mem_op(int pred, uint64_t addr, u
     if (slot >= 64) return;
     int lane = get_laneid(), first = __ffs(mask) - 1, take = 0;
     if (lane == first) {
-        if (atomicAdd(&cfg->cta_total_mem_ops[slot], 1ull) < cfg->per_cta_pkt_cap) {
+        atomicAdd(&cfg->cta_total_mem_ops[slot], 1ull);
+        auto index = atomicAdd(&cfg->cta_space_ops[slot][memory_bucket(flags)], 1ull);
+        if (capture_space_op(*cfg, index)) {
             uint32_t old = atomicAdd(cfg->mem_pkt_count, 0u);
             while (old < cfg->max_mem_packets) {
                 uint32_t observed = atomicCAS(cfg->mem_pkt_count, old, old + 1);

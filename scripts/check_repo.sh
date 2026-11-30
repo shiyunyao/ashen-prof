@@ -19,6 +19,12 @@ python3 scripts/audit_sm89_isa.py --check
 python3 scripts/check_stage1_offline.py
 python3 scripts/check_v9_model.py
 python3 scripts/check_v9_ood_protocol.py
+sampler_bin="$(mktemp /tmp/check_v9_sampler_ci.XXXXXX)"
+trap 'rm -f "$sampler_bin"' EXIT
+g++ -O2 -std=c++17 -Invbit_summary -I.sota_src/nvbit_1.8.2/core -I/usr/include scripts/check_v9_sampler.cpp -o "$sampler_bin"
+"$sampler_bin"
+rm -f "$sampler_bin"
+trap - EXIT
 for script in scripts/*.sh; do bash -n "$script"; done
 
 if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then

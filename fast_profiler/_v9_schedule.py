@@ -8,6 +8,26 @@ def critical_service(per_warp, warps, ctas):
     return per_warp * math.ceil(warps / 4) / ctas
 
 
+def ready_queue_cycles(issue_work, raw_dep_work, warps_per_subcore):
+    if raw_dep_work <= issue_work or issue_work <= 0:
+        return max(issue_work, raw_dep_work)
+    delay = raw_dep_work/issue_work - 1.
+
+    def utilization(population):
+        busy = 0.
+        for count in range(1, population+1):
+            busy = count / (count + delay*(1.-busy))
+        return busy
+
+    if warps_per_subcore < 1:
+        rho = warps_per_subcore/(1.+delay)
+    else:
+        low = math.floor(warps_per_subcore)
+        fraction = warps_per_subcore-low
+        rho = (1.-fraction)*utilization(low) + fraction*utilization(low+1)
+    return issue_work/max(1e-9, rho)
+
+
 def cta_weights(bins, original, grid):
     """NVBit accumulates (not averages) all CTAs in floor(cta * bins / grid)."""
     if not bins or not sum(bins):
@@ -31,7 +51,7 @@ def simulate_128sm_schedule(weights, grid, sm_count, slots, service, exposed, me
     """
     def dilation(rate, unhidden):
         demand = rate * memory_roof
-        return max(rate * atomic_roof, max(1., demand) + min(1., demand) * unhidden / rate)
+        return max(rate * atomic_roof, 1., demand)
 
     if weights is None:
         waves, tail = divmod(grid, sm_count * slots)

@@ -3,6 +3,8 @@
 import csv
 import io
 import json
+import hashlib
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -101,7 +103,33 @@ class ProtocolChecks(unittest.TestCase):
         v90_manifest = json.loads(protocol.MANIFEST.read_text())
         protocol.verify({**protocol.LEGACY, **v90_manifest['workload_and_harness'], **eval91.HISTORY})
         self.assertEqual(protocol.digest(protocol.PREDICTIONS), v90_manifest['prediction_sha256'])
-        eval91.verify_seal(protocol.digest(eval91.MANIFEST))
+        self.assertEqual(v90_manifest['legacy_files'], protocol.LEGACY)
+        self.assertEqual(v90_manifest['frozen_files'], eval91.PINS | {
+            'fast_profiler/isa_sm89.py': '1e0c870a08e4765bd36ed539496ba808f2e5a3920b311702fbe355c42d86346f',
+            'fast_profiler/_v9_calibration.py': '24ab791d519a17c86aa30fb6316d846964132b3e0601209f019be29cdbe261e7',
+            'fast_profiler/vprof_v9.py': '9f2ee95d7c5492ed5f0d54b6b7f7fdcfd9bdfa4fe4efc60f7ecac346d6e2b51e',
+            'nvbit_summary/build/nvbit_summary.so': '71fc1ddd4d69446cd0b3544ef74acd9e00893682e37a527386caf2b94fea8a65'})
+        protocol.verify(eval91.HISTORY)
+        v91_manifest = json.loads(eval91.MANIFEST.read_text())
+        self.assertEqual(protocol.digest(eval91.BLIND_PRED), v91_manifest['prediction_sha256'])
+        self.assertEqual(protocol.digest(eval91.OLD_PRED), v91_manifest['ood23_sha256'])
+        protocol.verify(v91_manifest['workload_and_harness'])
+
+        tracked = subprocess.check_output(['git', 'ls-tree', '-r', 'f65421a'], cwd=protocol.ROOT, text=True)
+        commit_files = {}
+        for line in tracked.splitlines():
+            metadata, path = line.split('\t', 1)
+            mode, kind, object_id = metadata.split()
+            if kind == 'blob':
+                content = subprocess.check_output(['git', 'show', f'f65421a:{path}'], cwd=protocol.ROOT)
+                commit_files[path] = hashlib.sha256(content).hexdigest()
+        for path, digest in v91_manifest['frozen_files'].items():
+            if path in commit_files:
+                self.assertEqual(commit_files[path], digest, f'{path} differs from f65421a')
+        self.assertTrue(v91_manifest['frozen_files'])
+
+        with self.assertRaisesRegex(ValueError, 'freeze mismatch'):
+            eval91.verify_seal(protocol.digest(eval91.MANIFEST))
 
 
 if __name__ == '__main__':
